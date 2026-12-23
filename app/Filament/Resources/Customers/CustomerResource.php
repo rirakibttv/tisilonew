@@ -44,7 +44,7 @@ class CustomerResource extends Resource
     {
         return parent::getEloquentQuery()
             ->where('role', UserRole::Customer->value)
-            ->with(['addresses' => fn (Builder $query): Builder => $query->orderByDesc('is_default')->latest()]);
+            ->with(['addresses' => fn ($relation) => $relation->orderByDesc('is_default')->latest()]);
     }
 
     public static function form(Schema $schema): Schema
