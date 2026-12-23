@@ -80,7 +80,12 @@ class CustomerResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->searchable()->sortable(),
+                TextColumn::make('id')->label('ID')->sortable(),
+                TextColumn::make('name')
+                    ->limit(15)
+                    ->tooltip(fn (User $record): string => $record->name)
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('email')
                     ->state(fn (User $record): string => $record->is_guest ? 'No account' : (string) $record->email)
                     ->label('Account')
@@ -98,7 +103,8 @@ class CustomerResource extends Resource
                             ->filter()
                             ->implode(', ');
                     })
-                    ->wrap()
+                    ->limit(30)
+                    ->tooltip(fn (TextColumn $column): string => (string) $column->getState())
                     ->toggleable(),
                 TextColumn::make('orders_count')->counts('orders')->label('Orders')->sortable(),
                 TextColumn::make('customer_status')
