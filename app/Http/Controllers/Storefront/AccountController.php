@@ -168,18 +168,13 @@ class AccountController extends Controller
         $reviews = null;
 
         if ($filter === 'to-review') {
-            $reviewableItems = OrderItem::query()
-                ->whereHas('order', fn ($query) => $query
-                    ->where('user_id', $request->user()->getKey())
-                    ->where('status', OrderStatus::Delivered->value))
-                ->whereNotNull('product_id')
-                ->whereDoesntHave('reviews', fn ($query) => $query->where('user_id', $request->user()->getKey()))
+            $reviewableItems = app(\App\Services\ReviewableOrderItems::class)->groups($request->user()->getKey())
                 ->with(['product:id,name,slug,featured_image', 'order:id,order_number,placed_at'])
-                ->latest('id')
+                ->orderByDesc('id')
                 ->paginate(12);
         } else {
             $reviews = $request->user()->productReviews()
-                ->with('product:id,name,slug,featured_image')
+                ->with(['product:id,name,slug,featured_image', 'orderItem.order'])
                 ->latest()
                 ->paginate(12);
         }
@@ -389,11 +384,7 @@ class AccountController extends Controller
                 'toPay' => $user->orders()->whereIn('payment_status', [PaymentStatus::Unpaid->value, PaymentStatus::Pending->value])->count(),
                 'toShip' => $user->orders()->whereIn('status', [OrderStatus::Confirmed->value, OrderStatus::Processing->value])->count(),
                 'toReceive' => $user->orders()->where('status', OrderStatus::Shipped->value)->count(),
-                'toReview' => OrderItem::query()
-                    ->whereHas('order', fn ($query) => $query->where('user_id', $user->getKey())->where('status', OrderStatus::Delivered->value))
-                    ->whereNotNull('product_id')
-                    ->whereDoesntHave('reviews', fn ($query) => $query->where('user_id', $user->getKey()))
-                    ->count(),
+                'toReview' => app(\App\Services\ReviewableOrderItems::class)->groups($user->getKey())->get()->count(),
                 'returns' => $user->orderRequests()->where('type', CustomerOrderRequest::TYPE_RETURN)->count(),
                 'cancellations' => $user->orderRequests()->where('type', CustomerOrderRequest::TYPE_CANCELLATION)->count(),
             ],

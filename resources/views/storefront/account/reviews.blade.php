@@ -26,6 +26,7 @@
                             <div class="min-w-0">
                                 <h2 class="line-clamp-2 font-black text-slate-900">{{ $item->product?->name ?? $item->product_name }}</h2>
                                 <p class="mt-1 text-xs text-slate-500">{{ $item->order->order_number }}</p>
+                                <p class="mt-1 text-xs font-bold text-slate-500">{{ __('Quantity') }} · {{ $item->quantity }}</p>
                             </div>
                         </div>
                         @if($item->product)
@@ -83,6 +84,9 @@
                                 <div class="mt-2 flex items-center gap-1 text-amber-500">
                                     @for($i = 1; $i <= 5; $i++)<span>{{ $i <= $review->rating ? '★' : '☆' }}</span>@endfor
                                 </div>
+                                @if($review->orderItem)
+                                    <p class="mt-1 text-xs font-bold text-slate-500">{{ __('Quantity') }} · {{ \App\Models\OrderItem::where('order_id', $review->orderItem->order_id)->where('product_id', $review->product_id)->sum('quantity') }} · {{ $review->orderItem->order?->order_number }}</p>
+                                @endif
                             </div>
                             <span class="rounded-full px-3 py-1 text-xs font-black {{ $review->status === 'approved' ? 'bg-emerald-50 text-emerald-700' : ($review->status === 'rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700') }}">{{ __(ucfirst($review->status)) }}</span>
                         </div>

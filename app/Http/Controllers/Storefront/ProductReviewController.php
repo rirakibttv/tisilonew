@@ -27,6 +27,7 @@ class ProductReviewController extends Controller
             'rating' => ['required', 'integer', 'between:1,5'],
             'title' => ['nullable', 'string', 'max:150'],
             'review' => ['required', 'string', 'min:10', 'max:3000'],
+            'review_item_id' => ['nullable', 'integer'],
         ], [
             'rating.required' => 'রেটিং নির্বাচন করুন।',
             'rating.between' => 'রেটিং ১ থেকে ৫-এর মধ্যে হতে হবে।',
@@ -36,11 +37,11 @@ class ProductReviewController extends Controller
 
         try {
             DB::transaction(function () use ($customer, $product, $validated): void {
-                $orderItem = OrderItem::query()
+                // Serialize submissions for this customer, including duplicate lines in one order.
+                \App\Models\User::query()->whereKey($customer->getKey())->lockForUpdate()->firstOrFail();
+                $orderItem = app(\App\Services\ReviewableOrderItems::class)->query($customer->getKey())
                     ->where('product_id', $product->getKey())
-                    ->whereHas('order', fn ($query) => $query
-                        ->where('user_id', $customer->getKey())
-                        ->where('status', OrderStatus::Delivered->value))
+                    ->when($validated['review_item_id'] ?? null, fn ($query, $id) => $query->whereKey($id))
                     ->latest('id')
                     ->first();
 
@@ -53,6 +54,7 @@ class ProductReviewController extends Controller
                 $existingReview = ProductReview::query()
                     ->where('product_id', $product->getKey())
                     ->where('user_id', $customer->getKey())
+                    ->whereHas('orderItem', fn ($query) => $query->where('order_id', $orderItem->order_id))
                     ->lockForUpdate()
                     ->first();
 
