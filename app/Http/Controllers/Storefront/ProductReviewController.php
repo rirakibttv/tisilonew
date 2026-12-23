@@ -99,6 +99,11 @@ class ProductReviewController extends Controller
             throw $exception;
         }
 
+        if ($request->boolean('from_account')) {
+            return redirect()->route('store.account.reviews', 'to-review')
+                ->with('review_submitted', 'ধন্যবাদ। আপনার রিভিউ অনুমোদনের জন্য পাঠানো হয়েছে।');
+        }
+
         return redirect()
             ->to(route('store.products.show', $product).'#product-reviews')
             ->with('review_submitted', 'ধন্যবাদ। আপনার রিভিউ অনুমোদনের জন্য পাঠানো হয়েছে।');

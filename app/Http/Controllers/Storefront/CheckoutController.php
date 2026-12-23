@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\IncompleteOrder;
 use App\Models\LandingPage;
 use App\Models\Order;
+use App\Models\ProductVariation;
 use App\Models\SiteSetting;
 use App\Services\BkashPaymentService;
 use App\Services\CheckoutService;
@@ -72,7 +73,7 @@ class CheckoutController extends Controller
         $preferredPaymentMethod = $request->user()?->paymentPreference?->default_method;
 
         return view('storefront.checkout.index', [
-            'lines' => $cart,
+            'lines' => $this->displayLines($cart),
             'buyNow' => $request->boolean('buy_now'),
             'subtotal' => $subtotal,
             'coupon' => $couponQuote['coupon'] ?? null,
@@ -178,6 +179,28 @@ class CheckoutController extends Controller
     private function checkoutCart(Request $request): Collection
     {
         return collect($request->session()->get($request->boolean('buy_now') ? 'store_buy_now' : 'store_cart', []));
+    }
+
+    /** @param Collection<string, array<string, mixed>> $cart */
+    private function displayLines(Collection $cart): Collection
+    {
+        $ids = $cart->filter(fn (array $line): bool => blank($line['option'] ?? null))
+            ->pluck('product_variation_id')->filter()->unique();
+
+        $variations = ProductVariation::query()->with('attributeValues.attribute')
+            ->whereIn('id', $ids)->get()->keyBy('id');
+
+        return $cart->map(function (array $line) use ($variations): array {
+            $variation = $variations->get($line['product_variation_id'] ?? null);
+            if (blank($line['option'] ?? null) && $variation && (int) $variation->product_id === (int) ($line['product_id'] ?? 0)) {
+                $line['option'] = $variation->attributeValues
+                    ->filter(fn ($value): bool => filled($value->attribute?->name))
+                    ->map(fn ($value): string => $value->attribute->name.': '.$value->value)
+                    ->join(', ');
+            }
+
+            return $line;
+        });
     }
 
     private function activeLandingPage(Collection $cart): ?LandingPage

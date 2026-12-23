@@ -103,6 +103,9 @@
                             </div>
                             <div class="min-w-0 flex-1">
                                 <p class="truncate text-sm font-black text-slate-900">{{ $line['name'] }}</p>
+                                @if (filled($line['option'] ?? null))
+                                    <p class="mt-1 break-words text-sm font-semibold text-slate-700">{{ __('Variation') }} · {{ $line['option'] }}</p>
+                                @endif
                                 <p class="mt-1 text-xs text-slate-500">{{ $line['quantity'] }} × ৳{{ number_format($line['price'], 0) }}</p>
                             </div>
                             <span class="text-sm font-black text-slate-900">৳{{ number_format($line['price'] * $line['quantity'], 0) }}</span>

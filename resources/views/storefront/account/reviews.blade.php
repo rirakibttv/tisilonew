@@ -4,6 +4,9 @@
 
 @section('account-content')
     <div class="rounded-3xl border border-slate-200 bg-white shadow-sm">
+        @if(session('review_submitted'))
+            <p role="status" class="m-5 rounded-xl bg-emerald-50 p-4 font-bold text-emerald-700">{{ session('review_submitted') }}</p>
+        @endif
         <div class="border-b border-slate-100 p-5 sm:p-6">
             <p class="text-xs font-black uppercase tracking-[0.15em] text-violet-600">{{ __('My Review') }}</p>
             <h1 class="mt-1 text-2xl font-black text-slate-950">{{ __($filter === 'to-review' ? 'To Review' : 'All Reviews') }}</h1>
@@ -26,7 +29,40 @@
                             </div>
                         </div>
                         @if($item->product)
-                            <a href="{{ route('store.products.show', $item->product) }}#product-reviews" class="mt-4 inline-flex justify-center rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-black text-white">{{ __('Write a Review') }}</a>
+                            <button type="button" onclick="document.getElementById('review-{{ $item->id }}').showModal()" class="mt-4 inline-flex justify-center rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-black text-white">{{ __('Write a Review') }}</button>
+                            <dialog id="review-{{ $item->id }}" class="m-auto w-[min(92vw,32rem)] rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl backdrop:bg-black/60" aria-labelledby="review-title-{{ $item->id }}">
+                                <form method="POST" action="{{ route('store.products.reviews.store', $item->product) }}" class="space-y-4">
+                                    @csrf
+                                    <input type="hidden" name="from_account" value="1">
+                                    <input type="hidden" name="review_item_id" value="{{ $item->id }}">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <h2 id="review-title-{{ $item->id }}" class="text-xl font-black">{{ __('Write a Review') }}</h2>
+                                        <button type="button" onclick="this.closest('dialog').close()" aria-label="{{ __('Close') }}" class="px-2 text-xl">×</button>
+                                    </div>
+                                    <p class="font-bold">{{ $item->product->name }}</p>
+                                    @if($errors->any() && (string) old('review_item_id') === (string) $item->id)
+                                        <ul role="alert" class="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+                                    @endif
+                                    <label class="block text-sm font-bold">{{ __('Rating') }}
+                                        <select name="rating" required class="mt-2 w-full rounded-xl border border-slate-300 p-3">
+                                            <option value="">{{ __('Select rating') }}</option>
+                                            @for($rating = 5; $rating >= 1; $rating--)
+                                                <option value="{{ $rating }}" @selected((string) old('review_item_id') === (string) $item->id && (int) old('rating') === $rating)>{{ $rating }} ★</option>
+                                            @endfor
+                                        </select>
+                                    </label>
+                                    <label class="block text-sm font-bold">{{ __('Title') }} ({{ __('Optional') }})
+                                        <input name="title" maxlength="150" value="{{ (string) old('review_item_id') === (string) $item->id ? old('title') : '' }}" class="mt-2 w-full rounded-xl border border-slate-300 p-3">
+                                    </label>
+                                    <label class="block text-sm font-bold">{{ __('Review') }}
+                                        <textarea name="review" required minlength="10" maxlength="3000" rows="4" class="mt-2 w-full rounded-xl border border-slate-300 p-3">{{ (string) old('review_item_id') === (string) $item->id ? old('review') : '' }}</textarea>
+                                    </label>
+                                    <button type="submit" class="rounded-xl bg-violet-600 px-5 py-3 font-bold text-white">{{ __('Submit Review') }}</button>
+                                </form>
+                            </dialog>
+                            @if($errors->any() && (string) old('review_item_id') === (string) $item->id)
+                                <script>document.getElementById('review-{{ $item->id }}').showModal();</script>
+                            @endif
                         @endif
                     </article>
                 @empty
