@@ -12,6 +12,29 @@
 
 <x-filament-panels::page>
     <div class="space-y-6">
+        @if($platform === 'google' || $platform === 'all')
+            @php($productRankings = \App\Models\SiteSetting::valuesFor('seo')['search_console_product_rankings'] ?? [])
+            <section class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-white/10 dark:bg-gray-900">
+                <h3 class="font-black">Google Search Console · Product rankings</h3>
+                <p class="mt-1 text-sm text-gray-500">Web and Images · Last synced 28 days. Run Sync Search Data in Google Search Console settings to refresh.</p>
+                <div class="mt-4 overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead><tr><th>Product</th><th>Search query</th><th>Type</th><th>Position</th><th>Clicks</th><th>Impressions</th><th>CTR</th></tr></thead>
+                        <tbody>
+                        @forelse($productRankings as $ranking)
+                            <tr class="border-t border-gray-200 dark:border-white/10">
+                                <td class="py-2 pr-4">{{ $ranking['product'] }}</td><td class="pr-4">{{ $ranking['query'] }}</td>
+                                <td class="pr-4">{{ ucfirst($ranking['type']) }}</td><td class="pr-4">{{ $ranking['position'] }}</td>
+                                <td class="pr-4">{{ $ranking['clicks'] }}</td><td class="pr-4">{{ $ranking['impressions'] }}</td><td>{{ $ranking['ctr'] }}%</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="7" class="py-3 text-gray-500">No synced product rankings available.</td></tr>
+                        @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        @endif
         <section class="overflow-hidden rounded-2xl bg-gradient-to-r from-slate-950 via-indigo-950 to-indigo-800 p-6 text-white shadow-sm sm:p-8">
             <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
                 <div>

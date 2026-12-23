@@ -66,7 +66,49 @@ class GoogleSearchConsoleService
         $rowsPayload = $this->result($rowsResponse, 'Search Console top-query report');
         $summary = $summaryPayload['rows'][0] ?? [];
 
+        $productRows = [];
+        foreach (['web', 'image'] as $type) {
+            $startRow = 0;
+            do {
+                $productPayload = $this->result($client->post($path, [
+                'startDate' => $start,
+                'endDate' => $end,
+                'type' => $type,
+                'dimensions' => ['page', 'query'],
+                'dimensionFilterGroups' => [['filters' => [['dimension' => 'page', 'operator' => 'contains', 'expression' => '/products/']]]],
+                'dataState' => 'all',
+                'rowLimit' => 25000,
+                'startRow' => $startRow,
+                ]), 'Search Console product report');
+            $batch = $productPayload['rows'] ?? [];
+            foreach ($batch as $row) {
+                $productRows[] = [
+                    'type' => $type,
+                    'page' => (string) ($row['keys'][0] ?? ''),
+                    'query' => (string) ($row['keys'][1] ?? ''),
+                    'clicks' => (int) ($row['clicks'] ?? 0),
+                    'impressions' => (int) ($row['impressions'] ?? 0),
+                    'ctr' => round((float) ($row['ctr'] ?? 0) * 100, 2),
+                    'position' => round((float) ($row['position'] ?? 0), 2),
+                ];
+            }
+            $startRow += count($batch);
+            } while (count($batch) === 25000);
+        }
+
+        $products = \App\Models\Product::query()->get(['slug', 'name'])->keyBy('slug');
+        $productRows = array_values(array_filter(array_map(function (array $row) use ($products): ?array {
+            $slug = rawurldecode(basename((string) parse_url($row['page'], PHP_URL_PATH)));
+            $product = $products->get($slug);
+            if (! $product) {
+                return null;
+            }
+
+            return ['product' => $product->name, ...$row];
+        }, $productRows)));
+
         return [
+            'product_rows' => $productRows,
             'summary' => [
                 'clicks' => (int) round((float) ($summary['clicks'] ?? 0)),
                 'impressions' => (int) round((float) ($summary['impressions'] ?? 0)),

@@ -278,6 +278,7 @@ class ApiIntegrationSettings extends Page
                 'search_console_ctr' => $summary['ctr'].'%',
                 'search_console_average_position' => $summary['position'],
                 'search_console_top_queries' => json_encode($report['rows'], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT),
+                'search_console_product_rankings' => $report['product_rows'],
                 'search_console_last_synced_at' => now()->toIso8601String(),
             ], 'search_console_service_account_json');
             Notification::make()->success()->title('Search Console data synced')
@@ -792,6 +793,9 @@ class ApiIntegrationSettings extends Page
                 TextInput::make('search_console_last_synced_at')->label('Last Synced')->disabled(),
                 TextInput::make('search_console_last_sitemap_submitted_at')->label('Last Sitemap Submission')->disabled(),
                 Textarea::make('search_console_top_queries')->label('Top Queries')->rows(9)->disabled()->columnSpanFull(),
+                Textarea::make('search_console_product_rankings')->label('Product rankings (Web and Images)')
+                    ->formatStateUsing(fn ($state): string => json_encode($state ?? [], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT))
+                    ->rows(9)->disabled()->columnSpanFull(),
             ]),
         ];
     }

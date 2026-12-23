@@ -23,3 +23,7 @@ Schedule::command('meta-catalog:sync')
 Schedule::command('sitemap:sync')
     ->hourly()
     ->withoutOverlapping();
+
+Schedule::command('search-console:sync')
+    ->daily()
+    ->withoutOverlapping();
