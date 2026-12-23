@@ -19,8 +19,8 @@
                     <img
                         src="{{ $slide->image_url }}"
                         alt="{{ $slide->name }}"
-                        class="block w-full {{ ($embedded ?? false) ? 'h-full object-contain' : 'h-auto' }}"
-                        @if($embedded ?? false) style="width: 100%; height: 100%; object-fit: contain;" @endif
+                        class="block w-full {{ ($embedded ?? false) ? 'h-full object-cover' : 'h-auto' }}"
+                        @if($embedded ?? false) style="width: 100%; height: 100%; object-fit: cover; object-position: center;" @endif
                         loading="lazy"
                     >
                 </a>
@@ -33,8 +33,8 @@
                     <img
                         src="{{ $slide->image_url }}"
                         alt="{{ $slide->name }}"
-                        class="block w-full {{ ($embedded ?? false) ? 'h-full object-contain' : 'h-auto' }}"
-                        @if($embedded ?? false) style="width: 100%; height: 100%; object-fit: contain;" @endif
+                        class="block w-full {{ ($embedded ?? false) ? 'h-full object-cover' : 'h-auto' }}"
+                        @if($embedded ?? false) style="width: 100%; height: 100%; object-fit: cover; object-position: center;" @endif
                         loading="lazy"
                     >
                 </div>
