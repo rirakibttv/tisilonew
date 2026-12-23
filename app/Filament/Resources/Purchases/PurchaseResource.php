@@ -17,8 +17,8 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Placeholder;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -83,9 +83,9 @@ class PurchaseResource extends Resource
                         TextInput::make('shipping_cost')->label('Shipping Cost')->numeric()->minValue(0)->default(0)->prefix('৳')->live(onBlur: true),
                     ])
                     ->columns(5)->minItems(1)->defaultItems(1)->columnSpanFull(),
-                Placeholder::make('purchase_total_preview')
+                TextEntry::make('purchase_total_preview')
                     ->label('Purchase Total')
-                    ->content(function (Get $get): string {
+                    ->state(function (Get $get): string {
                         $total = collect($get('line_items') ?? [])->sum(function (array $item): float {
                             return max(0, ((int) ($item['quantity'] ?? 0) * (float) ($item['unit_cost'] ?? 0))
                                 - (float) ($item['discount'] ?? 0) + (float) ($item['shipping_cost'] ?? 0));
