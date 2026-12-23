@@ -12,6 +12,7 @@ class Product extends Model
 {
     protected $fillable = [
         'name',
+        'source_url',
         'slug',
         'product_type',
         'brand_id',

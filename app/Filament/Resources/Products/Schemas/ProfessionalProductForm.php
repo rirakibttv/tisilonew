@@ -76,6 +76,14 @@ class ProfessionalProductForm
                     ->unique(ignoreRecord: true)
                     ->columnSpanFull(),
 
+                TextInput::make('source_url')
+                    ->label('Product Source Link')
+                    ->url()
+                    ->maxLength(2048)
+                    ->placeholder('https://')
+                    ->helperText('Optional link to the supplier or source website.')
+                    ->columnSpanFull(),
+
                 Select::make('product_type')
                     ->label('Product Type')
                     ->options([
@@ -461,7 +469,7 @@ class ProfessionalProductForm
             ->schema([
                 Toggle::make('manage_stock')
                     ->label('Manage Stock')
-                    ->default(true)
+                    ->default(false)
                     ->live(),
 
                 TextInput::make('stock_quantity')

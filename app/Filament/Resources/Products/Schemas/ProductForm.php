@@ -47,6 +47,13 @@ class ProductForm
                             ->maxLength(255)
                             ->unique(ignoreRecord: true),
 
+                        TextInput::make('source_url')
+                            ->label('Product Source Link')
+                            ->url()
+                            ->maxLength(2048)
+                            ->placeholder('https://')
+                            ->columnSpanFull(),
+
                         Select::make('product_type')
                             ->label('Product Type')
                             ->options([
