@@ -75,6 +75,7 @@ class SliderGroup extends Model
             'super_discount_deal' => 'Super Discount Deal',
             'new_trendy_collection' => 'New Trendy Collection',
             'festive_discount_offer' => 'Festive Special Discount Offer',
+            'super_discount_full_width' => 'Super Discount Deal (Full Width)',
             'after_services' => 'After Service Highlights',
             'after_categories' => 'After Categories',
             'before_hot_deals' => 'Before Hot Deals',

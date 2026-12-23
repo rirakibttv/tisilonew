@@ -310,6 +310,9 @@
     @endforeach
 
     <!-- 4. Full Width Mid Promo Banner -->
+    @foreach($additionalSliderGroups->get('super_discount_full_width', collect()) as $sliderGroup)
+        @include('storefront.partials.managed-slider', ['sliderGroup' => $sliderGroup])
+    @endforeach
     @if($additionalSliderGroups->get('festive_discount_offer', collect())->isNotEmpty())
         @foreach($additionalSliderGroups->get('festive_discount_offer') as $sliderGroup)
             @include('storefront.partials.managed-slider', ['sliderGroup' => $sliderGroup])

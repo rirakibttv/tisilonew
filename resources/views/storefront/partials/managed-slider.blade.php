@@ -2,7 +2,7 @@
 <section class="storefront-shell pt-2" aria-label="{{ $sliderGroup->name }}">
 @endunless
     <div
-        class="group/managed-slider relative overflow-hidden rounded-2xl bg-white shadow-sm"
+        class="group/managed-slider relative overflow-hidden rounded-2xl bg-white shadow-sm {{ ($embedded ?? false) ? 'aspect-[2/1] min-w-0' : '' }}"
         data-managed-slider
         data-slider-name="{{ $sliderGroup->slug }}"
     >
@@ -10,26 +10,26 @@
             @if($slide->destination_href)
                 <a
                     href="{{ $slide->destination_href }}"
-                    class="managed-slider-slide {{ $loop->first ? 'block' : 'hidden' }}"
+                    class="managed-slider-slide {{ $loop->first ? 'block' : 'hidden' }} {{ ($embedded ?? false) ? 'h-full' : '' }}"
                     data-managed-slider-slide
                     aria-label="{{ $slide->name }}"
                 >
                     <img
                         src="{{ $slide->image_url }}"
                         alt="{{ $slide->name }}"
-                        class="block h-auto w-full"
+                        class="block w-full {{ ($embedded ?? false) ? 'h-full object-cover' : 'h-auto' }}"
                         loading="lazy"
                     >
                 </a>
             @else
                 <div
-                    class="managed-slider-slide {{ $loop->first ? 'block' : 'hidden' }}"
+                    class="managed-slider-slide {{ $loop->first ? 'block' : 'hidden' }} {{ ($embedded ?? false) ? 'h-full' : '' }}"
                     data-managed-slider-slide
                 >
                     <img
                         src="{{ $slide->image_url }}"
                         alt="{{ $slide->name }}"
-                        class="block h-auto w-full"
+                        class="block w-full {{ ($embedded ?? false) ? 'h-full object-cover' : 'h-auto' }}"
                         loading="lazy"
                     >
                 </div>
