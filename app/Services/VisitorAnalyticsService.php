@@ -108,7 +108,7 @@ class VisitorAnalyticsService
     /** Record a website sale after it is confirmed or successfully paid. */
     public function recordVerifiedOrderPurchase(Order $order): ?VisitorEvent
     {
-        $order->loadMissing(['items', 'landingPage']);
+        $order->loadMissing(['items', 'landingPage', 'customer']);
         $marketing = is_array($order->marketing_attribution) ? $order->marketing_attribution : [];
         $purchase = $this->purchaseEvent($order);
         $sourceUrl = $order->landingPage?->public_url ?: url('/checkout');
@@ -137,7 +137,7 @@ class VisitorAnalyticsService
             [
                 'visitor_id' => $visitorId,
                 'session_id' => null,
-                'customer_id' => $order->user_id,
+                'customer_id' => $order->user_id && ! $order->customer?->is_guest ? $order->user_id : null,
                 'event_type' => 'purchase',
                 'path' => '/'.ltrim($path, '/'),
                 'referrer_host' => null,

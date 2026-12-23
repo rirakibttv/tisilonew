@@ -147,6 +147,7 @@ class MetaConversionsApiService
     /** @return array<string, mixed> */
     private function userData(?Request $request, ?VisitorEvent $visitorEvent, ?Order $order): array
     {
+        $order?->loadMissing('customer');
         $attribution = $order?->marketing_attribution ?? [];
         $name = trim((string) $order?->customer_name);
         $parts = preg_split('/\s+/u', $name, 2) ?: [];
@@ -156,7 +157,7 @@ class MetaConversionsApiService
         $firstName = $this->hash($parts[0] ?? null, fn (string $value): string => $this->text($value));
         $lastName = $this->hash($parts[1] ?? null, fn (string $value): string => $this->text($value));
         $address = $order?->shipping_address ?? [];
-        $externalId = $order?->user_id
+        $externalId = ($order?->user_id && ! $order->customer?->is_guest)
             ? 'user:'.$order->user_id
             : ($visitorEvent?->visitor_id ?: ($normalizedPhone !== '' ? 'phone:'.$normalizedPhone : 'order:'.$order?->order_number));
 

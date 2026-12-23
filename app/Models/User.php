@@ -31,6 +31,7 @@ class User extends Authenticatable implements FilamentUser
         'name',
         'email',
         'phone',
+        'is_guest',
         'password',
         'role',
         'rbac_role_id',
@@ -60,6 +61,7 @@ class User extends Authenticatable implements FilamentUser
             'role' => UserRole::class,
             'status' => UserStatus::class,
             'last_login_at' => 'datetime',
+            'is_guest' => 'boolean',
         ];
     }
 

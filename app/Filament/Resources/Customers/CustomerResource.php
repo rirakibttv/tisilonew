@@ -42,7 +42,9 @@ class CustomerResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->where('role', UserRole::Customer->value);
+        return parent::getEloquentQuery()
+            ->where('role', UserRole::Customer->value)
+            ->with(['addresses' => fn (Builder $query): Builder => $query->orderByDesc('is_default')->latest()]);
     }
 
     public static function form(Schema $schema): Schema
@@ -53,7 +55,12 @@ class CustomerResource extends Resource
                 ->schema([
                     Hidden::make('role')->default(UserRole::Customer->value),
                     TextInput::make('name')->required()->maxLength(255),
-                    TextInput::make('email')->email()->required()->maxLength(255)->unique(ignoreRecord: true),
+                    TextInput::make('email')
+                        ->email()
+                        ->required()
+                        ->maxLength(255)
+                        ->unique(ignoreRecord: true)
+                        ->visible(fn (?User $record): bool => ! $record?->is_guest),
                     TextInput::make('phone')->tel()->maxLength(32)->unique(ignoreRecord: true),
                     TextInput::make('password')
                         ->password()
@@ -74,17 +81,44 @@ class CustomerResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('name')->searchable()->sortable(),
-                TextColumn::make('email')->searchable()->copyable(),
+                TextColumn::make('email')
+                    ->state(fn (User $record): string => $record->is_guest ? 'No account' : (string) $record->email)
+                    ->label('Account')
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->where('email', 'like', '%'.$search.'%')),
                 TextColumn::make('phone')->searchable()->toggleable(),
+                TextColumn::make('customer_address')
+                    ->label('Address')
+                    ->state(function (User $record): string {
+                        $address = $record->addresses->first();
+                        if (! $address) {
+                            return 'Address not recorded';
+                        }
+
+                        return collect([$address->address_line, $address->thana, $address->district])
+                            ->filter()
+                            ->implode(', ');
+                    })
+                    ->wrap()
+                    ->toggleable(),
                 TextColumn::make('orders_count')->counts('orders')->label('Orders')->sortable(),
-                TextColumn::make('status')->badge()->sortable(),
+                TextColumn::make('customer_status')
+                    ->label('Status')
+                    ->state(fn (User $record): string => $record->is_guest ? 'Guest Checkout' : $record->status->label())
+                    ->badge()
+                    ->color(fn (User $record): string => $record->is_guest ? 'warning' : match ($record->status) {
+                        UserStatus::Active => 'success',
+                        UserStatus::Suspended => 'danger',
+                        UserStatus::Inactive => 'gray',
+                        default => 'warning',
+                    })
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy('status', $direction)),
                 TextColumn::make('created_at')->label('Joined')->dateTime('d M Y, h:i A')->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')->options(UserStatus::options()),
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()->visible(fn (User $record): bool => ! $record->is_guest),
             ])
             ->defaultSort('created_at', 'desc');
     }

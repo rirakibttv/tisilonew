@@ -66,10 +66,11 @@ class GoogleAnalyticsService
             return;
         }
 
-        $order->loadMissing(['items', 'landingPage']);
+        $order->loadMissing(['items', 'landingPage', 'customer']);
+        $isGuestOrder = $order->customer?->is_guest ?? false;
         SendGoogleAnalyticsEvent::dispatch([
             'client_id' => $this->orderClientId($order),
-            'user_id' => $order->user_id ? (string) $order->user_id : null,
+            'user_id' => $order->user_id && ! $isGuestOrder ? (string) $order->user_id : null,
             'timestamp_micros' => now()->getTimestamp() * 1000000,
             'events' => [[
                 'name' => $eventName,

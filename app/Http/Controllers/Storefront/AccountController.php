@@ -13,6 +13,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\GuestOrderAccountLinker;
 use App\Services\PaymentMethodService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -63,12 +64,17 @@ class AccountController extends Controller
         return view('storefront.account.register');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, GuestOrderAccountLinker $guestOrders): RedirectResponse
     {
+        $guestAccount = $guestOrders->findGuestAccount($request->input('phone'));
+        if (! $guestAccount && $guestOrders->findRegisteredAccount($request->input('phone'))) {
+            return back()->withErrors(['phone' => 'এই মোবাইল নম্বর দিয়ে ইতিমধ্যে অ্যাকাউন্ট আছে।'])->withInput($request->except('password'));
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'phone' => ['required', 'string', 'max:32', 'unique:users,phone'],
+            'phone' => ['required', 'string', 'max:32', Rule::unique('users', 'phone')->ignore($guestAccount?->getKey())],
             'password' => ['required', 'confirmed', Password::min(8)],
         ], [
             'name.required' => 'আপনার নাম লিখুন।',
@@ -80,11 +86,28 @@ class AccountController extends Controller
             'password.confirmed' => 'দুইটি পাসওয়ার্ড একই হতে হবে।',
         ]);
 
-        $user = User::query()->create([
-            ...$validated,
-            'role' => UserRole::Customer,
-            'status' => UserStatus::Active,
-        ]);
+        $user = DB::transaction(function () use ($validated, $guestOrders, $guestAccount): User {
+            if ($guestAccount) {
+                $guestAccount->forceFill([
+                    ...$validated,
+                    'role' => UserRole::Customer,
+                    'status' => UserStatus::Active,
+                    'is_guest' => false,
+                ])->save();
+                $user = $guestAccount;
+            } else {
+                $user = User::query()->create([
+                    ...$validated,
+                    'role' => UserRole::Customer,
+                    'status' => UserStatus::Active,
+                    'is_guest' => false,
+                ]);
+            }
+
+            $guestOrders->linkFor($user);
+
+            return $user;
+        });
 
         Auth::login($user);
         $request->session()->regenerate();

@@ -24,6 +24,7 @@ class CheckoutService
     public function __construct(
         private readonly FlashSalePricingService $flashSalePricing,
         private readonly CouponService $coupons,
+        private readonly GuestOrderAccountLinker $guestOrders,
     ) {}
 
     /**
@@ -107,6 +108,10 @@ class CheckoutService
                 'discount_amount' => $discount,
                 'total_amount' => round(max(0, $subtotal - $discount) + $shippingAmount, 2),
             ])->save();
+
+            if (! $order->user_id) {
+                $this->guestOrders->recordGuestOrder($order);
+            }
 
             return $order->fresh(['items.vendor']);
         }, attempts: 3);

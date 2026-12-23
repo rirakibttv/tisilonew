@@ -16,4 +16,5 @@ class CreateCustomer extends CreateRecord
 
         return $data;
     }
+
 }
