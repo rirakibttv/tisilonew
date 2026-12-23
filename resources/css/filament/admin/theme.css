@@ -4,6 +4,41 @@
 @source '../../../../app/Filament/**/*';
 @source '../../../views/filament/**/*';
 
+@media (min-width: 1024px) {
+    .fi-topbar {
+        position: relative;
+    }
+
+    .fi-topbar .tisilo-topbar-brand {
+        position: absolute;
+        left: 1.5rem;
+        color: white;
+        font-size: 1.15rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+    }
+
+    .fi-topbar .fi-topbar-start {
+        margin-left: calc(15.5rem - 1rem);
+    }
+
+    .fi-topbar .fi-topbar-start .fi-logo,
+    .fi-topbar .fi-topbar-start > a:has(.fi-logo) {
+        display: none;
+    }
+
+    .fi-topbar .tisilo-visit-site {
+        position: absolute;
+        left: calc(15.5rem + 2.5rem);
+    }
+}
+
+@media (max-width: 1023px) {
+    .tisilo-topbar-brand {
+        display: none;
+    }
+}
+
 /* Use the complete workspace on every authenticated admin page. */
 @layer components {
     .fi-main {

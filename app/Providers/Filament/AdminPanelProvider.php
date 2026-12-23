@@ -72,7 +72,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->passwordReset()
-            ->brandName('Tisilo')
+            ->brandName('TISILO ERP')
             ->favicon(fn (): string => SiteBranding::faviconUrl())
             ->sidebarCollapsibleOnDesktop()
             ->sidebarWidth('15.5rem')
