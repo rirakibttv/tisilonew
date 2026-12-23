@@ -29,8 +29,8 @@ class ListPurchases extends ListRecords
                 ->modal()
                 ->modalHeading('New Purchase Entry')
                 ->modalWidth(Width::ScreenTwoExtraLarge)
-                ->modalHeaderSticky()
-                ->modalFooterSticky(),
+                ->stickyModalHeader()
+                ->stickyModalFooter(),
             Action::make('export_purchases')
                 ->label('Export Report')
                 ->icon('heroicon-o-arrow-down-tray')
