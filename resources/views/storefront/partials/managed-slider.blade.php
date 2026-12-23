@@ -1,4 +1,6 @@
+@unless($embedded ?? false)
 <section class="storefront-shell pt-2" aria-label="{{ $sliderGroup->name }}">
+@endunless
     <div
         class="group/managed-slider relative overflow-hidden rounded-2xl bg-white shadow-sm"
         data-managed-slider
@@ -64,4 +66,6 @@
             </div>
         @endif
     </div>
+@unless($embedded ?? false)
 </section>
+@endunless

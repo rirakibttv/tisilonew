@@ -239,19 +239,31 @@
     <!-- 2. Bottom Ads Banner Area (Side-by-Side Promotional Banners) -->
     <section class="storefront-shell pt-2">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+            @if($additionalSliderGroups->get('super_discount_deal', collect())->isNotEmpty())
+                @foreach($additionalSliderGroups->get('super_discount_deal') as $sliderGroup)
+                    @include('storefront.partials.managed-slider', ['sliderGroup' => $sliderGroup, 'embedded' => true])
+                @endforeach
+            @else
             <a href="{{ route('store.products.index') }}" class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-r from-purple-800 to-indigo-900 p-6 sm:p-8 text-white shadow-xs transition hover:shadow-md">
                 <span class="rounded-full bg-white/20 px-3 py-1 text-xs font-black uppercase tracking-wider text-purple-100">{{ __('Special Promo') }}</span>
                 <h3 class="mt-3 text-xl sm:text-2xl font-black">{{ __('Super Discount Deal') }}</h3>
                 <p class="mt-1 text-sm text-purple-200 sm:text-base">{{ __('Cash on delivery available nationwide') }}</p>
                 <span class="mt-4 inline-flex items-center gap-1 text-sm font-black text-amber-300 group-hover:underline">{{ __('Shop Now') }} →</span>
             </a>
+            @endif
 
+            @if($additionalSliderGroups->get('new_trendy_collection', collect())->isNotEmpty())
+                @foreach($additionalSliderGroups->get('new_trendy_collection') as $sliderGroup)
+                    @include('storefront.partials.managed-slider', ['sliderGroup' => $sliderGroup, 'embedded' => true])
+                @endforeach
+            @else
             <a href="{{ route('store.products.index') }}" class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-900 to-slate-800 p-6 sm:p-8 text-white shadow-xs transition hover:shadow-md">
                 <span class="rounded-full bg-amber-400/20 px-3 py-1 text-xs font-black uppercase tracking-wider text-amber-300">{{ __('New Arrivals') }}</span>
                 <h3 class="mt-3 text-xl sm:text-2xl font-black">{{ __('New Trendy Collection') }}</h3>
                 <p class="mt-1 text-sm text-slate-300 sm:text-base">{{ __('Quality and color guaranteed') }}</p>
                 <span class="mt-4 inline-flex items-center gap-1 text-sm font-black text-amber-300 group-hover:underline">{{ __('All Collections') }} →</span>
             </a>
+            @endif
         </div>
     </section>
 
@@ -298,6 +310,11 @@
     @endforeach
 
     <!-- 4. Full Width Mid Promo Banner -->
+    @if($additionalSliderGroups->get('festive_discount_offer', collect())->isNotEmpty())
+        @foreach($additionalSliderGroups->get('festive_discount_offer') as $sliderGroup)
+            @include('storefront.partials.managed-slider', ['sliderGroup' => $sliderGroup])
+        @endforeach
+    @else
     <section class="storefront-shell pt-2">
         <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-900 p-6 sm:p-10 text-white shadow-md flex flex-col sm:flex-row items-center justify-between gap-6">
             <div class="max-w-xl">
@@ -310,6 +327,7 @@
             </a>
         </div>
     </section>
+    @endif
 
     @foreach($additionalSliderGroups->get('before_hot_deals', collect()) as $sliderGroup)
         @include('storefront.partials.managed-slider', ['sliderGroup' => $sliderGroup])
