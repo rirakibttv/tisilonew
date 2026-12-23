@@ -72,8 +72,8 @@ class SliderGroup extends Model
     {
         return [
             self::MAIN_PLACEMENT => 'Main Slider (Homepage Hero)',
-            'super_discount_deal' => 'Super Discount Deal',
-            'new_trendy_collection' => 'New Trendy Collection',
+            'super_discount_deal' => 'Super Discount Deal (800 × 400 px)',
+            'new_trendy_collection' => 'New Trendy Collection (800 × 400 px)',
             'festive_discount_offer' => 'Festive Special Discount Offer',
             'super_discount_full_width' => 'Super Discount Deal (Full Width)',
             'after_services' => 'After Service Highlights',

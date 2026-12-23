@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\SliderGroups\RelationManagers;
 
 use App\Models\BannerSlider;
+use App\Models\SliderGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -35,7 +36,9 @@ class SlidesRelationManager extends RelationManager
     {
         return $schema->components([
             Section::make('Slider Artwork')
-                ->description('Recommended image size: 1060 × 395 pixels. Placement is inherited from the master slider.')
+                ->description(fn (): string => $this->isHalfWidthPlacement()
+                    ? 'Recommended image size: 800 × 400 pixels (2:1).'
+                    : 'Recommended image size: 1060 × 395 pixels. Placement is inherited from the master slider.')
                 ->schema([
                     FileUpload::make('image')
                         ->label('Slider Image')
@@ -45,8 +48,8 @@ class SlidesRelationManager extends RelationManager
                         ->directory('banner-sliders')
                         ->visibility('public')
                         ->panelLayout('integrated')
-                        ->panelAspectRatio('1060:395')
-                        ->imagePreviewHeight('395')
+                        ->panelAspectRatio(fn (): string => $this->isHalfWidthPlacement() ? '800:400' : '1060:395')
+                        ->imagePreviewHeight(fn (): string => $this->isHalfWidthPlacement() ? '400' : '395')
                         ->required(),
                 ]),
 
@@ -73,6 +76,14 @@ class SlidesRelationManager extends RelationManager
                         ->default(true),
                 ]),
         ]);
+    }
+
+    private function isHalfWidthPlacement(): bool
+    {
+        /** @var SliderGroup $group */
+        $group = $this->getOwnerRecord();
+
+        return in_array($group->placement, ['super_discount_deal', 'new_trendy_collection'], true);
     }
 
     public function table(Table $table): Table

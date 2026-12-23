@@ -17,7 +17,7 @@
                     <img
                         src="{{ $slide->image_url }}"
                         alt="{{ $slide->name }}"
-                        class="block w-full {{ ($embedded ?? false) ? 'h-full object-cover' : 'h-auto' }}"
+                        class="block w-full {{ ($embedded ?? false) ? 'h-full object-contain' : 'h-auto' }}"
                         loading="lazy"
                     >
                 </a>
@@ -29,7 +29,7 @@
                     <img
                         src="{{ $slide->image_url }}"
                         alt="{{ $slide->name }}"
-                        class="block w-full {{ ($embedded ?? false) ? 'h-full object-cover' : 'h-auto' }}"
+                        class="block w-full {{ ($embedded ?? false) ? 'h-full object-contain' : 'h-auto' }}"
                         loading="lazy"
                     >
                 </div>
