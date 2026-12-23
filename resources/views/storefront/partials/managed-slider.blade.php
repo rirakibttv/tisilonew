@@ -2,7 +2,8 @@
 <section class="storefront-shell pt-2" aria-label="{{ $sliderGroup->name }}">
 @endunless
     <div
-        class="group/managed-slider relative overflow-hidden rounded-2xl bg-white shadow-sm {{ ($embedded ?? false) ? 'aspect-[4/1] min-w-0' : '' }}"
+        class="group/managed-slider relative overflow-hidden rounded-2xl bg-white shadow-sm {{ ($embedded ?? false) ? 'min-w-0 self-start' : '' }}"
+        @if($embedded ?? false) style="width: 100%; max-width: 800px; aspect-ratio: 4 / 1; min-height: 0;" @endif
         data-managed-slider
         data-slider-name="{{ $sliderGroup->slug }}"
     >
@@ -10,7 +11,8 @@
             @if($slide->destination_href)
                 <a
                     href="{{ $slide->destination_href }}"
-                    class="managed-slider-slide {{ $loop->first ? 'block' : 'hidden' }} {{ ($embedded ?? false) ? 'h-full' : '' }}"
+                    class="managed-slider-slide {{ $loop->first ? 'block' : 'hidden' }}"
+                    @if($embedded ?? false) style="position: absolute; inset: 0;" @endif
                     data-managed-slider-slide
                     aria-label="{{ $slide->name }}"
                 >
@@ -18,18 +20,21 @@
                         src="{{ $slide->image_url }}"
                         alt="{{ $slide->name }}"
                         class="block w-full {{ ($embedded ?? false) ? 'h-full object-contain' : 'h-auto' }}"
+                        @if($embedded ?? false) style="width: 100%; height: 100%; object-fit: contain;" @endif
                         loading="lazy"
                     >
                 </a>
             @else
                 <div
-                    class="managed-slider-slide {{ $loop->first ? 'block' : 'hidden' }} {{ ($embedded ?? false) ? 'h-full' : '' }}"
+                    class="managed-slider-slide {{ $loop->first ? 'block' : 'hidden' }}"
+                    @if($embedded ?? false) style="position: absolute; inset: 0;" @endif
                     data-managed-slider-slide
                 >
                     <img
                         src="{{ $slide->image_url }}"
                         alt="{{ $slide->name }}"
                         class="block w-full {{ ($embedded ?? false) ? 'h-full object-contain' : 'h-auto' }}"
+                        @if($embedded ?? false) style="width: 100%; height: 100%; object-fit: contain;" @endif
                         loading="lazy"
                     >
                 </div>
