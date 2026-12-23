@@ -60,16 +60,22 @@ class CartController extends Controller
             : null;
         $line['landing_page_id'] = $landingPage?->getKey();
 
+        $buyNow = ($validated['redirect_to'] ?? 'cart') === 'checkout';
         $cart = $request->session()->get('store_cart', []);
-        $newQuantity = ($cart[$line['key']]['quantity'] ?? 0) + (int) $validated['quantity'];
+        $newQuantity = ($buyNow ? 0 : ($cart[$line['key']]['quantity'] ?? 0)) + (int) $validated['quantity'];
 
         if (! $line['backorders_allowed'] && $line['available'] < $newQuantity) {
             throw ValidationException::withMessages(['quantity' => 'পর্যাপ্ত স্টক নেই।']);
         }
 
         $line['quantity'] = $newQuantity;
-        $cart[$line['key']] = $line;
-        $request->session()->put('store_cart', $cart);
+        if ($buyNow) {
+            $request->session()->put('store_buy_now', [$line['key'] => $line]);
+            $request->session()->forget('meta_checkout_tracking');
+        } else {
+            $cart[$line['key']] = $line;
+            $request->session()->put('store_cart', $cart);
+        }
 
         $addedQuantity = (int) $validated['quantity'];
         $eventId = 'add-to-cart-'.Str::uuid();
@@ -104,8 +110,8 @@ class CartController extends Controller
             ? 'store.checkout.index'
             : 'store.cart.index';
 
-        return to_route($destination)->with([
-            'success' => 'পণ্যটি কার্টে যোগ হয়েছে।',
+        return to_route($destination, $buyNow ? ['buy_now' => 1] : [])->with([
+            'success' => $buyNow ? 'নির্বাচিত পণ্যের চেকআউট খুলেছে।' : 'পণ্যটি কার্টে যোগ হয়েছে।',
             'meta_browser_events' => [$eventDetails],
         ]);
     }

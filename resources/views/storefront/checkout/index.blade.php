@@ -36,7 +36,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('store.checkout.store') }}" class="grid gap-8 lg:grid-cols-[1fr_380px]" data-shipping-checkout data-payable-subtotal="{{ max(0, $subtotal - $couponDiscount) }}">
+        <form method="POST" action="{{ route('store.checkout.store', $buyNow ? ['buy_now' => 1] : []) }}" class="grid gap-8 lg:grid-cols-[1fr_380px]" data-shipping-checkout data-payable-subtotal="{{ max(0, $subtotal - $couponDiscount) }}">
             @csrf
             <div class="space-y-6">
                 <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -125,7 +125,7 @@
                         @if ($coupon)
                             <button
                                 type="submit"
-                                formaction="{{ route('store.checkout.coupon.destroy') }}"
+                                formaction="{{ route('store.checkout.coupon.destroy', $buyNow ? ['buy_now' => 1] : []) }}"
                                 formmethod="POST"
                                 formnovalidate
                                 class="h-11 rounded-xl border border-rose-200 px-4 text-sm font-black text-rose-600 hover:bg-rose-50"
@@ -133,7 +133,7 @@
                         @else
                             <button
                                 type="submit"
-                                formaction="{{ route('store.checkout.coupon.store') }}"
+                                formaction="{{ route('store.checkout.coupon.store', $buyNow ? ['buy_now' => 1] : []) }}"
                                 formmethod="POST"
                                 formnovalidate
                                 class="h-11 rounded-xl bg-slate-900 px-4 text-sm font-black text-white hover:bg-slate-700"

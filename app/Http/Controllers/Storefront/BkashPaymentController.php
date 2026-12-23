@@ -83,7 +83,9 @@ class BkashPaymentController extends Controller
 
         $order = $transaction->fresh('order')->order;
         $this->completeIncompleteOrder($request, $order);
-        if ($order->landing_page_id) {
+        if ($request->session()->get('bkash_payment.buy_now')) {
+            $request->session()->forget(['store_buy_now', 'meta_checkout_tracking']);
+        } elseif ($order->landing_page_id) {
             $request->session()->put('landing_checkout.'.$order->landing_page_id.'.order_id', $order->getKey());
         } else {
             $request->session()->forget(['store_cart', 'store_coupon_code', 'tisilo_incomplete_order_id']);
@@ -129,7 +131,11 @@ class BkashPaymentController extends Controller
 
     private function failed(Request $request, Order $order, string $message, bool $resetLandingToken = true): RedirectResponse
     {
+        $buyNow = $request->session()->pull('bkash_payment.buy_now', false);
         $request->session()->forget('bkash_payment');
+        if ($buyNow) {
+            return redirect()->route('store.checkout.index', ['buy_now' => 1])->withErrors(['payment_method' => $message]);
+        }
         if ($order->landing_page_id) {
             if ($resetLandingToken) {
                 $request->session()->put('landing_checkout.'.$order->landing_page_id, ['token' => (string) Str::uuid()]);

@@ -14,7 +14,7 @@ class CouponController extends Controller
         $validated = $request->validate([
             'coupon_code' => ['required', 'string', 'max:64'],
         ]);
-        $cart = collect($request->session()->get('store_cart', []));
+        $cart = collect($request->session()->get($request->boolean('buy_now') ? 'store_buy_now' : 'store_cart', []));
 
         if ($cart->isEmpty()) {
             return to_route('store.cart.index')->withErrors([

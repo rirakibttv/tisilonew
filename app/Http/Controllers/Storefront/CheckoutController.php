@@ -35,7 +35,7 @@ class CheckoutController extends Controller
         PaymentMethodService $paymentMethods,
         CouponService $coupons,
     ): View|RedirectResponse {
-        $cart = collect($request->session()->get('store_cart', []));
+        $cart = $this->checkoutCart($request);
         if ($cart->isEmpty()) {
             return to_route('store.cart.index')->withErrors(['cart' => 'চেকআউট করার আগে কার্টে পণ্য যোগ করুন।']);
         }
@@ -73,6 +73,7 @@ class CheckoutController extends Controller
 
         return view('storefront.checkout.index', [
             'lines' => $cart,
+            'buyNow' => $request->boolean('buy_now'),
             'subtotal' => $subtotal,
             'coupon' => $couponQuote['coupon'] ?? null,
             'couponDiscount' => (float) ($couponQuote['discount'] ?? 0),
@@ -96,7 +97,7 @@ class CheckoutController extends Controller
         MarketingAttributionService $marketingAttribution,
         ShippingRateService $shippingRates,
     ): RedirectResponse {
-        $cart = collect($request->session()->get('store_cart', []));
+        $cart = $this->checkoutCart($request);
         $regions = $shippingRates->quotesForCart($cart);
         $validated = $request->validate([
             'customer_name' => ['required', 'string', 'max:255'],
@@ -125,7 +126,7 @@ class CheckoutController extends Controller
         $validated['district'] = $quote['district'];
         $validated['upazila'] = $validated['thana'];
         $validated['postal_code'] = $quote['postal_code'];
-        $validated['landing_page_id'] = $this->activeLandingPage($request)?->getKey();
+        $validated['landing_page_id'] = $this->activeLandingPage($cart)?->getKey();
         $validated['marketing_attribution'] = $marketingAttribution->capture($request);
         $validated['coupon_code'] = $request->session()->get('store_coupon_code');
         if ($validated['payment_method'] === 'bkash') {
@@ -146,6 +147,7 @@ class CheckoutController extends Controller
             $request->session()->put('bkash_payment', [
                 'transaction_id' => $payment['transaction']->getKey(),
                 'order_id' => $payment['order']->getKey(),
+                'buy_now' => $request->boolean('buy_now'),
             ]);
 
             return redirect()->away($payment['redirect_url']);
@@ -155,7 +157,7 @@ class CheckoutController extends Controller
 
         $this->completeIncompleteOrder($request, $order);
         $request->session()->forget([
-            'store_cart',
+            $request->boolean('buy_now') ? 'store_buy_now' : 'store_cart',
             'store_coupon_code',
             'tisilo_incomplete_order_id',
             'meta_checkout_tracking',
@@ -173,9 +175,14 @@ class CheckoutController extends Controller
         return view('storefront.checkout.success', compact('order'));
     }
 
-    private function activeLandingPage(Request $request): ?LandingPage
+    private function checkoutCart(Request $request): Collection
     {
-        $landingPageIds = collect($request->session()->get('store_cart', []))
+        return collect($request->session()->get($request->boolean('buy_now') ? 'store_buy_now' : 'store_cart', []));
+    }
+
+    private function activeLandingPage(Collection $cart): ?LandingPage
+    {
+        $landingPageIds = $cart
             ->pluck('landing_page_id')
             ->filter()
             ->unique();
