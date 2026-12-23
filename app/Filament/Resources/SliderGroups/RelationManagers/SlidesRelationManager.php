@@ -37,7 +37,7 @@ class SlidesRelationManager extends RelationManager
         return $schema->components([
             Section::make('Slider Artwork')
                 ->description(fn (): string => $this->isHalfWidthPlacement()
-                    ? 'Recommended image size: 800 × 400 pixels (2:1).'
+                    ? 'Recommended image size: 800 × 200 pixels (4:1).'
                     : 'Recommended image size: 1060 × 395 pixels. Placement is inherited from the master slider.')
                 ->schema([
                     FileUpload::make('image')
@@ -48,8 +48,8 @@ class SlidesRelationManager extends RelationManager
                         ->directory('banner-sliders')
                         ->visibility('public')
                         ->panelLayout('integrated')
-                        ->panelAspectRatio(fn (): string => $this->isHalfWidthPlacement() ? '800:400' : '1060:395')
-                        ->imagePreviewHeight(fn (): string => $this->isHalfWidthPlacement() ? '400' : '395')
+                        ->panelAspectRatio(fn (): string => $this->isHalfWidthPlacement() ? '800:200' : '1060:395')
+                        ->imagePreviewHeight(fn (): string => $this->isHalfWidthPlacement() ? '200' : '395')
                         ->required(),
                 ]),
 

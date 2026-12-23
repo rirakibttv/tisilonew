@@ -2,7 +2,7 @@
 <section class="storefront-shell pt-2" aria-label="{{ $sliderGroup->name }}">
 @endunless
     <div
-        class="group/managed-slider relative overflow-hidden rounded-2xl bg-white shadow-sm {{ ($embedded ?? false) ? 'aspect-[2/1] min-w-0' : '' }}"
+        class="group/managed-slider relative overflow-hidden rounded-2xl bg-white shadow-sm {{ ($embedded ?? false) ? 'aspect-[4/1] min-w-0' : '' }}"
         data-managed-slider
         data-slider-name="{{ $sliderGroup->slug }}"
     >
