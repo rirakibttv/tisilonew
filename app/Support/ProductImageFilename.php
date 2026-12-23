@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 final class ProductImageFilename
@@ -31,6 +32,7 @@ final class ProductImageFilename
         $extension = self::extensionForMimeType($mimeType);
         $baseName = self::slug($productName);
         $directory = trim($directory, '/');
+        $baseName .= '-'.Str::lower((string) Str::uuid());
         $fileName = "{$baseName}.{$extension}";
         $suffix = 1;
 
