@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Orders\Schemas;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Models\Order;
 use App\Models\User;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -40,16 +41,19 @@ class OrderForm
                 TextInput::make('customer_name')->required()->maxLength(255),
                 TextInput::make('customer_email')->email()->maxLength(255),
                 TextInput::make('customer_phone')->tel()->maxLength(32),
-                TextInput::make('shipping_address.district')
+                TextInput::make('display_shipping_district')
                     ->label('Shipping District')
+                    ->formatStateUsing(fn (?Order $record): ?string => $record?->shipping_address['district'] ?? null)
                     ->disabled()
                     ->dehydrated(false),
-                TextInput::make('shipping_address.upazila')
+                TextInput::make('display_shipping_thana')
                     ->label('Shipping Thana / Upazila')
+                    ->formatStateUsing(fn (?Order $record): ?string => $record?->shipping_address['upazila'] ?? null)
                     ->disabled()
                     ->dehydrated(false),
-                Textarea::make('shipping_address.address_line')
+                Textarea::make('display_shipping_address')
                     ->label('Full Shipping Address')
+                    ->formatStateUsing(fn (?Order $record): ?string => $record?->shipping_address['address_line'] ?? null)
                     ->rows(3)
                     ->disabled()
                     ->dehydrated(false)

@@ -10,6 +10,13 @@ class EditOrder extends EditRecord
 {
     protected static string $resource = OrderResource::class;
 
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        unset($data['shipping_address'], $data['billing_address'], $data['shipping_breakdown']);
+
+        return $data;
+    }
+
     protected function getHeaderActions(): array
     {
         return [DeleteAction::make()];

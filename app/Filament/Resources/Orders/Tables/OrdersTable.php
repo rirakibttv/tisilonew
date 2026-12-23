@@ -148,6 +148,15 @@ class OrdersTable
                             ]);
                         }
 
+                        $record->loadMissing('items');
+                        if (blank($record->shipping_address['address_line'] ?? null)
+                            || blank($record->shipping_address['district'] ?? null)
+                            || $record->items->isEmpty()) {
+                            throw ValidationException::withMessages([
+                                'shipping_partner_id' => 'অর্ডারের ঠিকানা ও পণ্যের তথ্য সংরক্ষিত নেই। বুকিংয়ের আগে অর্ডারটি দেখুন।',
+                            ]);
+                        }
+
                         try {
                             $shipment = $shipments->book($record, $partner);
 
