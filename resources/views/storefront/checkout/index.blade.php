@@ -36,9 +36,9 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('store.checkout.store', $buyNow ? ['buy_now' => 1] : []) }}" class="grid gap-8 lg:grid-cols-[1fr_380px]" data-shipping-checkout data-payable-subtotal="{{ max(0, $subtotal - $couponDiscount) }}">
+        <form method="POST" action="{{ route('store.checkout.store', $buyNow ? ['buy_now' => 1] : []) }}" class="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" data-shipping-checkout data-payable-subtotal="{{ max(0, $subtotal - $couponDiscount) }}">
             @csrf
-            <div class="space-y-6">
+            <div class="min-w-0 space-y-6 lg:col-start-2 lg:row-start-1">
                 <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
                     <h2 class="text-xl font-black text-slate-950">{{ __('Contact Information') }}</h2>
                     <div class="mt-6 grid gap-5 sm:grid-cols-2">
@@ -93,7 +93,7 @@
                 </div>
             </div>
 
-            <aside class="h-fit rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-28">
+            <aside class="h-fit min-w-0 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-28 lg:col-start-1 lg:row-start-1">
                 <h2 class="text-xl font-black text-slate-950">{{ __('Your Order') }}</h2>
                 <div class="mt-5 max-h-72 space-y-4 overflow-auto pr-1">
                     @foreach ($lines as $line)
