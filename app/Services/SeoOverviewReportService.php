@@ -15,9 +15,9 @@ class SeoOverviewReportService
     {
         $period = in_array($period, [1, 7, 30, 90], true) ? $period : 7;
         $platform = in_array($platform, ['all', 'facebook', 'google'], true) ? $platform : 'all';
-        $from = now()->subDays($period - 1)->startOfDay();
-        $to = now()->endOfDay();
-        $periodBase = VisitorEvent::query()->whereBetween('occurred_at', [$from, $to]);
+        $from = now('Asia/Dhaka')->subDays($period - 1)->startOfDay();
+        $to = now('Asia/Dhaka')->endOfDay();
+        $periodBase = VisitorEvent::query()->whereBetween('occurred_at', [$from->copy()->utc(), $to->copy()->utc()]);
         $botBase = (clone $periodBase)->whereRaw('LOWER(traffic_source) = ?', ['bot']);
         $base = (clone $periodBase)->where(function (Builder $query): void {
             $query->whereNull('traffic_source')
@@ -46,9 +46,12 @@ class SeoOverviewReportService
             'conversion_rate' => $visitors > 0 ? round(($purchases / $visitors) * 100, 2) : 0,
         ];
 
+        $localDate = DB::connection()->getDriverName() === 'sqlite'
+            ? "DATE(occurred_at, '+6 hours')"
+            : 'DATE(DATE_ADD(occurred_at, INTERVAL 6 HOUR))';
         $dailyRaw = (clone $base)
-            ->selectRaw("DATE(occurred_at) as event_date, COUNT(*) as events, COUNT(DISTINCT visitor_id) as visitors, SUM(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) as purchases, SUM(CASE WHEN event_type = 'purchase' THEN value ELSE 0 END) as revenue")
-            ->groupBy(DB::raw('DATE(occurred_at)'))
+            ->selectRaw("{$localDate} as event_date, COUNT(*) as events, COUNT(DISTINCT visitor_id) as visitors, SUM(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) as purchases, SUM(CASE WHEN event_type = 'purchase' THEN value ELSE 0 END) as revenue")
+            ->groupBy(DB::raw($localDate))
             ->orderBy('event_date')
             ->get()
             ->keyBy('event_date');
@@ -99,7 +102,7 @@ class SeoOverviewReportService
             ->limit(20)
             ->get();
         $abnormalThreshold = max(1, (int) config('security.bot_traffic.abnormal_requests_per_hour', 120));
-        $lastHour = now()->subHour();
+        $lastHour = now('UTC')->subHour();
         $botSources = (clone $botBase)
             ->selectRaw("COALESCE(NULLIF(traffic_campaign, ''), 'Unidentified Bot') as bot_name, COALESCE(NULLIF(traffic_medium, ''), 'Other Bot') as bot_category, ip_hash, COUNT(*) as requests, COUNT(DISTINCT path) as pages, SUM(CASE WHEN occurred_at >= ? THEN 1 ELSE 0 END) as requests_last_hour, MAX(occurred_at) as last_seen", [$lastHour])
             ->groupBy('bot_name', 'bot_category', 'ip_hash')

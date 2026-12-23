@@ -56,7 +56,7 @@ class VisitorAnalyticsService
             'browser' => $this->browser((string) $request->userAgent()),
             'ip_hash' => $this->fingerprints->fingerprint($request),
             'metadata' => $this->safeMetadata($data['metadata'] ?? []),
-            'occurred_at' => now(),
+            'occurred_at' => now('UTC'),
         ];
 
         $event = $attributes['event_key']
@@ -162,7 +162,7 @@ class VisitorAnalyticsService
                     'contents' => $contents,
                     'num_items' => collect($contents)->sum('quantity'),
                 ],
-                'occurred_at' => now(),
+                'occurred_at' => now('UTC'),
             ],
         );
 
@@ -221,7 +221,7 @@ class VisitorAnalyticsService
                 'bot_name' => $bot['name'],
                 'bot_category' => $bot['category'],
             ],
-            'occurred_at' => now(),
+            'occurred_at' => now('UTC'),
         ]);
     }
 
