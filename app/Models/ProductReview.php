@@ -72,6 +72,18 @@ class ProductReview extends Model
         return $this->belongsTo(Product::class);
     }
 
+    public function getPublicReviewerNameAttribute(): string
+    {
+        $parts = preg_split('/\s+/u', trim((string) $this->reviewer_name), -1, PREG_SPLIT_NO_EMPTY);
+        if (! $parts) {
+            return 'Customer';
+        }
+
+        return count($parts) > 1
+            ? $parts[0].' '.mb_strtoupper(mb_substr($parts[count($parts) - 1], 0, 1)).'...'
+            : $parts[0];
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

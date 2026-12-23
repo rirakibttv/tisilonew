@@ -330,7 +330,7 @@
                             <article class="py-5 first:pt-6 last:pb-0">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div>
-                                        <p class="font-black text-slate-900">{{ $review->reviewer_name }}</p>
+                                        <p class="font-black text-slate-900">{{ $review->public_reviewer_name }}</p>
                                         <div class="mt-1 flex flex-wrap items-center gap-2 text-xs">
                                             <span class="font-black text-amber-500">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
                                             @if ($review->is_verified_purchase)
