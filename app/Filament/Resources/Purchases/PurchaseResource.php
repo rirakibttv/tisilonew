@@ -63,7 +63,7 @@ class PurchaseResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Purchase Invoice')->columns(2)->schema([
+            Section::make('Purchase Invoice')->columnSpanFull()->columns(['default' => 1, 'md' => 2])->schema([
                 Select::make('supplier_id')
                     ->label('Supplier')
                     ->options(fn (): array => AccountingSupplier::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())
@@ -82,7 +82,7 @@ class PurchaseResource extends Resource
                         TextInput::make('discount')->numeric()->minValue(0)->default(0)->prefix('৳')->live(onBlur: true),
                         TextInput::make('shipping_cost')->label('Shipping Cost')->numeric()->minValue(0)->default(0)->prefix('৳')->live(onBlur: true),
                     ])
-                    ->columns(5)->minItems(1)->defaultItems(1)->columnSpanFull(),
+                    ->columns(['default' => 1, 'sm' => 2, 'lg' => 5])->minItems(1)->defaultItems(1)->columnSpanFull(),
                 TextEntry::make('purchase_total_preview')
                     ->label('Purchase Total')
                     ->state(function (Get $get): string {

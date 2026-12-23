@@ -10,6 +10,7 @@ use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Support\Enums\Width;
 
 class ListPurchases extends ListRecords
 {
@@ -23,7 +24,13 @@ class ListPurchases extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label('New Purchase Entry'),
+            CreateAction::make()
+                ->label('New Purchase Entry')
+                ->modal()
+                ->modalHeading('New Purchase Entry')
+                ->modalWidth(Width::ScreenTwoExtraLarge)
+                ->modalHeaderSticky()
+                ->modalFooterSticky(),
             Action::make('export_purchases')
                 ->label('Export Report')
                 ->icon('heroicon-o-arrow-down-tray')
