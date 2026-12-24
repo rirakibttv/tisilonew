@@ -123,4 +123,49 @@ class CreativeDesignSmsGatewayTest extends TestCase
             && str_contains($job->message, 'Test Buyer')
         );
     }
+
+    public function test_zan_communications_sends_transactional_sms_using_unicode_when_needed(): void
+    {
+        SiteSetting::put('sms', [
+            'enabled' => true,
+            'provider' => 'zan_communications',
+            'sender_id' => 'TISILO',
+        ], [
+            'api_key' => 'private-zan-key',
+        ]);
+        Http::fake([
+            SmsGatewayService::ZAN_COMMUNICATIONS_ENDPOINT => Http::response('SMS Submitted Successfully. Shoot ID: 67890'),
+        ]);
+
+        $result = app(SmsGatewayService::class)->sendNow('01700000000', 'আপনার অর্ডার গ্রহণ করা হয়েছে');
+
+        $this->assertSame('zan_communications', $result['provider']);
+        $this->assertSame('success', $result['status']);
+        Http::assertSent(function (Request $request): bool {
+            parse_str((string) $request->body(), $payload);
+
+            return $request->method() === 'POST'
+                && $request->url() === SmsGatewayService::ZAN_COMMUNICATIONS_ENDPOINT
+                && ($payload['api_key'] ?? null) === 'private-zan-key'
+                && ($payload['type'] ?? null) === 'unicode'
+                && ($payload['contacts'] ?? null) === '8801700000000'
+                && ($payload['senderid'] ?? null) === 'TISILO'
+                && ($payload['label'] ?? null) === 'transactional';
+        });
+    }
+
+    public function test_zan_communications_provider_is_visible_in_sms_settings(): void
+    {
+        $admin = User::factory()->create([
+            'role' => UserRole::Admin,
+            'status' => UserStatus::Active,
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/admin/api-integrations?section=sms')
+            ->assertOk()
+            ->assertSee('Zan Communications BD')
+            ->assertSee('Zan Communications API URL')
+            ->assertSee('Approved Sender ID');
+    }
 }

@@ -13,20 +13,23 @@ use RuntimeException;
 class SmsGatewayService
 {
     public const CREATIVE_DESIGN_ENDPOINT = 'https://www.creativedesign.com.bd/api/smsapi';
+    public const ZAN_COMMUNICATIONS_ENDPOINT = 'https://sms.zancommunicationsbd.com/smsapi';
 
     /** @return array{body?: string, message?: string, message_id?: string, provider?: string, response?: mixed, skipped?: bool, status?: string} */
     public function sendNow(string $number, string $message): array
     {
         $settings = SiteSetting::valuesFor('sms');
 
+        $provider = (string) ($settings['provider'] ?? '');
         if (! $this->boolean($settings['enabled'] ?? false)
-            || ($settings['provider'] ?? null) !== 'creative_design') {
+            || ! in_array($provider, ['creative_design', 'zan_communications'], true)) {
             return ['skipped' => true];
         }
 
-        $apiKey = trim((string) (SiteSetting::secretsFor('sms')['creative_design_api_key'] ?? ''));
+        $secretKey = $provider === 'zan_communications' ? 'api_key' : 'creative_design_api_key';
+        $apiKey = trim((string) (SiteSetting::secretsFor('sms')[$secretKey] ?? ''));
         if ($apiKey === '') {
-            throw new RuntimeException('Save the encrypted Creative Design API key first.');
+            throw new RuntimeException('Save the encrypted SMS provider API key first.');
         }
 
         $phone = $this->normalizeBangladeshPhone($number);
@@ -36,6 +39,77 @@ class SmsGatewayService
         }
         if (mb_strlen($message) > 1000) {
             throw new RuntimeException('The SMS message cannot exceed 1,000 characters.');
+        }
+
+        if ($provider === 'zan_communications') {
+            $senderId = trim((string) ($settings['sender_id'] ?? ''));
+            if ($senderId === '') {
+                throw new RuntimeException('Save the approved Zan Communications sender ID first.');
+            }
+
+            $internationalPhone = '88'.$phone;
+            $type = preg_match('/[^\x00-\x7F]/', $message) === 1 ? 'unicode' : 'text';
+            $response = Http::asForm()
+                ->accept('*/*')
+                ->timeout(15)
+                ->post(self::ZAN_COMMUNICATIONS_ENDPOINT, [
+                    'api_key' => $apiKey,
+                    'type' => $type,
+                    'contacts' => $internationalPhone,
+                    'senderid' => $senderId,
+                    'msg' => $message,
+                    'label' => 'transactional',
+                ]);
+
+            $body = trim($response->body());
+            if (! $response->successful()) {
+                throw new RuntimeException("Zan Communications SMS request failed (HTTP {$response->status()}).");
+            }
+            if ($body === '') {
+                throw new RuntimeException('Zan Communications returned an empty response.');
+            }
+
+            $payload = $response->json();
+            $jsonPayload = is_array($payload) ? $payload : [];
+            $providerMessage = $jsonPayload !== []
+                ? trim((string) ($jsonPayload['message'] ?? $jsonPayload['msg'] ?? $jsonPayload['error'] ?? ''))
+                : $body;
+            $providerCode = $jsonPayload !== []
+                ? (string) ($jsonPayload['code'] ?? $jsonPayload['error_code'] ?? '')
+                : (preg_match('/^\s*(\d{4})\b/', $body, $matches) === 1 ? $matches[1] : '');
+            $errorCodes = [
+                '1002' => 'Sender ID/masking is not approved.',
+                '1003' => 'SMS API was not found.',
+                '1004' => 'SMS was rejected as spam.',
+                '1005' => 'Provider internal error.',
+                '1006' => 'Provider internal error.',
+                '1007' => 'SMS credit balance is insufficient.',
+                '1008' => 'SMS message is empty.',
+                '1009' => 'SMS message type is missing or invalid.',
+                '1010' => 'Provider credentials are invalid.',
+                '1011' => 'Provider account ID is invalid.',
+                '1012' => 'Mobile number is invalid.',
+                '1013' => 'Provider API limit was reached.',
+                '1014' => 'No matching SMS template was found.',
+                '1015' => 'SMS content validation failed.',
+                '1016' => 'Server IP is not allowed by the provider.',
+                '1019' => 'SMS purpose label is missing.',
+            ];
+            if (isset($errorCodes[$providerCode])) {
+                throw new RuntimeException('Zan Communications rejected the SMS: '.$errorCodes[$providerCode]);
+            }
+            if ($jsonPayload !== [] && (isset($jsonPayload['error']) || Str::lower((string) ($jsonPayload['status'] ?? '')) === 'error')) {
+                throw new RuntimeException('Zan Communications rejected the SMS: '.Str::limit($providerMessage ?: 'Provider error.', 200));
+            }
+
+            return [
+                'provider' => 'zan_communications',
+                'status' => 'success',
+                'message' => Str::limit($providerMessage, 300),
+                'message_id' => (string) ($jsonPayload['sms_id'] ?? $jsonPayload['msg_id'] ?? $jsonPayload['shoot_id'] ?? ''),
+                'response' => $payload ?? $body,
+                'body' => Str::limit($body, 500),
+            ];
         }
 
         $response = Http::acceptJson()
@@ -64,8 +138,8 @@ class SmsGatewayService
     {
         $settings = SiteSetting::valuesFor('sms');
         if (! $this->boolean($settings['enabled'] ?? false)
-            || ($settings['provider'] ?? null) !== 'creative_design'
-            || blank(SiteSetting::secretsFor('sms')['creative_design_api_key'] ?? null)) {
+            || ! in_array(($settings['provider'] ?? null), ['creative_design', 'zan_communications'], true)
+            || blank(SiteSetting::secretsFor('sms')[($settings['provider'] ?? null) === 'zan_communications' ? 'api_key' : 'creative_design_api_key'] ?? null)) {
             return;
         }
 

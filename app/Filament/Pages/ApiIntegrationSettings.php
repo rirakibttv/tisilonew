@@ -328,9 +328,10 @@ class ApiIntegrationSettings extends Page
                 throw new RuntimeException('Enter a test phone number first.');
             }
 
-            $result = $sms->sendNow($number, 'Tisilo Creative Design SMS gateway test successful.');
+            $providerName = (string) (SiteSetting::valuesFor('sms')['provider'] ?? 'SMS');
+            $result = $sms->sendNow($number, 'Tisilo '.$providerName.' SMS gateway test successful.');
             if ($result['skipped'] ?? false) {
-                throw new RuntimeException('Enable Creative Design as the SMS provider and save its API key first.');
+                throw new RuntimeException('Enable a supported SMS provider and save its API key first.');
             }
 
             SiteSetting::put('sms', [
@@ -340,7 +341,7 @@ class ApiIntegrationSettings extends Page
             ]);
             $this->refreshSmsForm();
 
-            Notification::make()->success()->title('Creative Design test SMS sent')
+            Notification::make()->success()->title($providerName.' test SMS sent')
                 ->body($number.' · Message ID: '.$result['message_id'])->send();
         } catch (Throwable $exception) {
             SiteSetting::put('sms', [
@@ -581,6 +582,7 @@ class ApiIntegrationSettings extends Page
                     'mimsms' => 'MIM SMS',
                     'ssl_wireless' => 'SSL Wireless',
                     'creative_design' => 'Creative Design',
+                    'zan_communications' => 'Zan Communications BD',
                     'custom' => 'Custom HTTP API',
                 ])->default('bulksmsbd')->required()->live()
                     ->afterStateUpdated(function (mixed $state, callable $set): void {
@@ -589,14 +591,19 @@ class ApiIntegrationSettings extends Page
                         }
                     }),
                 TextInput::make('endpoint')->url()->maxLength(500)->columnSpanFull()
-                    ->visible(fn (callable $get): bool => $get('provider') !== 'creative_design'),
+                    ->visible(fn (callable $get): bool => ! in_array($get('provider'), ['creative_design', 'zan_communications'], true)),
                 TextInput::make('creative_design_endpoint')->label('Creative Design API URL')
                     ->default(SmsGatewayService::CREATIVE_DESIGN_ENDPOINT)->disabled()->dehydrated(false)->columnSpanFull()
                     ->visible(fn (callable $get): bool => $get('provider') === 'creative_design'),
-                TextInput::make('sender_id')->maxLength(100)
+                TextInput::make('sender_id')
+                    ->label(fn (callable $get): string => $get('provider') === 'zan_communications' ? 'Approved Sender ID' : 'Sender ID')
+                    ->maxLength(100)
                     ->visible(fn (callable $get): bool => $get('provider') !== 'creative_design'),
-                $this->secretInput('api_key', 'API Key')
-                    ->visible(fn (callable $get): bool => $get('provider') !== 'creative_design'),
+                TextInput::make('zan_communications_endpoint')->label('Zan Communications API URL')
+                    ->default(SmsGatewayService::ZAN_COMMUNICATIONS_ENDPOINT)->disabled()->dehydrated(false)->columnSpanFull()
+                    ->visible(fn (callable $get): bool => $get('provider') === 'zan_communications'),
+                $this->secretInput('api_key', 'Provider API Key')
+                    ->visible(fn (callable $get): bool => ! in_array($get('provider'), ['creative_design'], true)),
                 $this->secretInput('creative_design_api_key', 'Creative Design API Key')
                     ->visible(fn (callable $get): bool => $get('provider') === 'creative_design'),
                 $this->secretInput('admin_phone_list', 'Admin Phone List')->helperText('Comma-separated recipients; encrypted at rest.'),
