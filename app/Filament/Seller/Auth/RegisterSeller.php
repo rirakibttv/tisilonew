@@ -32,6 +32,10 @@ class RegisterSeller extends Register
                 ->tel()
                 ->required()
                 ->regex('/^(?:\+?88)?01[3-9]\d{8}$/')
+                ->unique(table: User::class, column: 'phone')
+                ->validationMessages([
+                    'unique' => 'এই মোবাইল নম্বর দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট আছে। অন্য নম্বর ব্যবহার করুন অথবা লগইন করুন।',
+                ])
                 ->maxLength(32),
             $this->getEmailFormComponent()->label('ইমেইল'),
             $this->getPasswordFormComponent()->label('পাসওয়ার্ড'),
