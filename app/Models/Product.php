@@ -10,6 +10,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
+    protected static function booted(): void
+    {
+        static::saving(function (Product $product): void {
+            if ($product->manage_stock) {
+                $product->stock_status = (int) $product->stock_quantity > 0 ? 'in_stock' : 'out_of_stock';
+            }
+        });
+    }
+
     protected $fillable = [
         'name',
         'source_url',

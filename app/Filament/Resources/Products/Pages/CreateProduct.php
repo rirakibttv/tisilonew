@@ -626,8 +626,8 @@ class CreateProduct extends CreateRecord
                         ]
                         ?? 'in_stock';
 
-                    if ($manageStock && $stockQuantity <= 0 && $stockStatus === 'in_stock') {
-                        $stockStatus = 'out_of_stock';
+                    if ($manageStock) {
+                        $stockStatus = $stockQuantity > 0 ? 'in_stock' : 'out_of_stock';
                     }
 
                     $variantData[

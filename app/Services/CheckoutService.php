@@ -185,16 +185,15 @@ class CheckoutService
                 ->find($variationId);
 
             if (! $variation
-                || $variation->stock_status === 'out_of_stock'
-                || ($variation->manage_stock && $variation->stock_status !== 'on_backorder' && $variation->stock_quantity < $quantity)) {
+                || (! $variation->manage_stock && $variation->stock_status === 'out_of_stock')
+                || ($variation->manage_stock && $variation->stock_quantity < $quantity)) {
                 throw ValidationException::withMessages(['cart' => "{$product->name}-এর নির্বাচিত ভ্যারিয়েশনের পর্যাপ্ত স্টক নেই।"]);
             }
 
             if ($variation->manage_stock && $variation->stock_quantity >= $quantity) {
                 $variation->decrement('stock_quantity', $quantity);
-                if ($variation->fresh()->stock_quantity === 0 && $variation->stock_status !== 'on_backorder') {
-                    $variation->update(['stock_status' => 'out_of_stock']);
-                }
+                $variation->refresh();
+                $variation->update(['stock_status' => $variation->stock_quantity > 0 ? 'in_stock' : 'out_of_stock']);
             }
         } elseif ($product->manage_stock) {
             if ($product->stock_quantity < $quantity) {
@@ -202,9 +201,8 @@ class CheckoutService
             }
 
             $product->decrement('stock_quantity', $quantity);
-            if ($product->fresh()->stock_quantity === 0) {
-                $product->update(['stock_status' => 'out_of_stock']);
-            }
+            $product->refresh();
+            $product->update(['stock_status' => $product->stock_quantity > 0 ? 'in_stock' : 'out_of_stock']);
         }
 
         $unitPrice = $this->flashSalePricing->priceFor(

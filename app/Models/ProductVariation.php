@@ -9,6 +9,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ProductVariation extends Model
 {
+    protected static function booted(): void
+    {
+        static::saving(function (ProductVariation $variation): void {
+            if ($variation->manage_stock) {
+                $variation->stock_status = (int) $variation->stock_quantity > 0 ? 'in_stock' : 'out_of_stock';
+            }
+        });
+    }
+
     protected $fillable = [
         'product_id',
         'sku',

@@ -307,9 +307,10 @@ class ProductForm
                                         'on_backorder' => 'On Backorder',
                                     ])
                                     ->default('in_stock')
-                                    ->required()
+                                    ->required(fn (Get $get): bool => ! (bool) $get('manage_stock'))
                                     ->native(false)
-                                    ->helperText('Out of Stock status remains in effect even when quantity is greater than zero.'),
+                                    ->visible(fn (Get $get): bool => ! (bool) $get('manage_stock'))
+                                    ->helperText('Select a status when Manage Stock is off.'),
 
                                 /*
                                 |--------------------------------------------------------------------------
@@ -473,7 +474,9 @@ class ProductForm
                                 'on_backorder' => 'On Backorder',
                             ])
                             ->default('in_stock')
-                            ->required(),
+                            ->required(fn (Get $get): bool => ! (bool) $get('manage_stock'))
+                            ->visible(fn (Get $get): bool => ! (bool) $get('manage_stock'))
+                            ->helperText('Select a status when Manage Stock is off.'),
                     ])
                     ->visible(
                         fn (Get $get): bool => $get('product_type') === 'simple'

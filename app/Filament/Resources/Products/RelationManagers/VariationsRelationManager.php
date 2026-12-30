@@ -324,8 +324,8 @@ class VariationsRelationManager extends RelationManager
 
         $stockStatus = $data['stock_status'] ?? 'in_stock';
 
-        if ($manageStock && $stockQuantity <= 0 && $stockStatus === 'in_stock') {
-            $data['stock_status'] = 'out_of_stock';
+        if ($manageStock) {
+            $data['stock_status'] = $stockQuantity > 0 ? 'in_stock' : 'out_of_stock';
         }
 
         return $data;
@@ -487,8 +487,9 @@ class VariationsRelationManager extends RelationManager
                                 'on_backorder' => 'On Backorder',
                             ])
                             ->default('in_stock')
-                            ->required()
-                            ->helperText('Out of Stock status remains in effect even when quantity is greater than zero.'),
+                            ->required(fn (Get $get): bool => ! (bool) $get('manage_stock'))
+                            ->visible(fn (Get $get): bool => ! (bool) $get('manage_stock'))
+                            ->helperText('Select a status when Manage Stock is off.'),
                     ]),
 
                 Section::make('Additional Information')

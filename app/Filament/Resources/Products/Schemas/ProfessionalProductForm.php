@@ -286,9 +286,10 @@ class ProfessionalProductForm
                             ->label('Stock Status')
                             ->options(static::stockStatusOptions())
                             ->default('in_stock')
-                            ->required()
                             ->native(false)
-                            ->helperText('Out of Stock status remains in effect even when quantity is greater than zero.'),
+                            ->visible(fn (Get $get): bool => ! (bool) $get('manage_stock'))
+                            ->required(fn (Get $get): bool => ! (bool) $get('manage_stock'))
+                            ->helperText('Select a status when Manage Stock is off.'),
 
                         FileUpload::make('image')
                             ->label('Variation Image')
@@ -491,8 +492,10 @@ class ProfessionalProductForm
                     ->label('Stock Status')
                     ->options(static::stockStatusOptions())
                     ->default('in_stock')
-                    ->required()
-                    ->native(false),
+                    ->required(fn (Get $get): bool => ! (bool) $get('manage_stock'))
+                    ->native(false)
+                    ->visible(fn (Get $get): bool => ! (bool) $get('manage_stock'))
+                    ->helperText('Select a status when Manage Stock is off.'),
 
                 TextInput::make('low_stock_threshold')
                     ->label('Low Stock Threshold')
