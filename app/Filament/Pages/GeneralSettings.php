@@ -34,6 +34,7 @@ class GeneralSettings extends Page
     /** @var array<string, string> */
     public const SECTIONS = [
         'general' => 'General Setting',
+        'business_logic' => 'Business Logic',
         'social' => 'Social Media',
         'contact' => 'Contact',
         'pages' => 'Create Page',
@@ -48,6 +49,12 @@ class GeneralSettings extends Page
         abort_unless(array_key_exists($this->section, self::SECTIONS), 404);
 
         $values = SiteSetting::valuesFor($this->section);
+        if ($this->section === 'business_logic') {
+            $legacyGeneral = SiteSetting::valuesFor('general');
+            $values['vendor_enabled'] ??= $legacyGeneral['vendor_enabled'] ?? true;
+            $values['exclude_out_of_stock_products_from_homepage'] ??= false;
+        }
+
         if ($this->section === 'general') {
             $legacySeo = SiteSetting::valuesFor('seo');
             $values['site_title'] ??= $values['site_name'] ?? 'Tisilo';
@@ -171,6 +178,12 @@ class GeneralSettings extends Page
 
         SiteSetting::put($this->section, [...$existingValues, ...$values], $secretUpdates);
 
+        if ($this->section === 'business_logic') {
+            $generalValues = SiteSetting::valuesFor('general');
+            unset($generalValues['vendor_enabled']);
+            SiteSetting::put('general', $generalValues);
+        }
+
         if ($this->section === 'contact') {
             $socialValues = SiteSetting::valuesFor('social');
             if (isset($socialValues['links']) && is_array($socialValues['links'])) {
@@ -214,6 +227,7 @@ class GeneralSettings extends Page
     {
         return match ($this->section) {
             'general' => $this->generalComponents(),
+            'business_logic' => $this->businessLogicComponents(),
             'social' => $this->socialComponents(),
             'contact' => $this->contactComponents(),
             'pages' => $this->pageComponents(),
@@ -255,8 +269,19 @@ class GeneralSettings extends Page
                 FileUpload::make('favicon')->image()->disk('public')->directory('settings/icons'),
                 FileUpload::make('og_banner')->image()->disk('public')->directory('settings/social'),
             ]),
-            Section::make('Business Logic')->columns(3)->schema([
-                Toggle::make('vendor_enabled')->default(true),
+        ];
+    }
+
+    /** @return array<mixed> */
+    private function businessLogicComponents(): array
+    {
+        return [
+            Section::make('Business Logic')->columns(2)->schema([
+                Toggle::make('vendor_enabled')->label('Enable Vendors')->default(true),
+                Toggle::make('exclude_out_of_stock_products_from_homepage')
+                    ->label('Exclude Out Of Stock Products From Homepage')
+                    ->default(false)
+                    ->helperText('When enabled, out of stock simple products and variable products with no available variations are hidden from the homepage.'),
             ]),
         ];
     }

@@ -22,6 +22,7 @@ class HomeController extends Controller
     public function __invoke(Request $request): View
     {
         $search = $request->string('q')->toString();
+        $excludeOutOfStock = (bool) (SiteSetting::valuesFor('business_logic')['exclude_out_of_stock_products_from_homepage'] ?? false);
 
         $categories = Category::storefrontNavigation();
 
@@ -38,6 +39,7 @@ class HomeController extends Controller
         $allProducts = Product::query()
             ->withReviewSummary()
             ->where('status', 'published')
+            ->when($excludeOutOfStock, fn ($query) => $this->applyHomepageStockVisibility($query))
             ->when(
                 $request->filled('q'),
                 fn ($query) => $query->where('name', 'like', '%'.$search.'%'),
@@ -76,6 +78,7 @@ class HomeController extends Controller
                 $categoryProducts = Product::query()
                     ->withReviewSummary()
                     ->where('status', 'published')
+                    ->when($excludeOutOfStock, fn ($query) => $this->applyHomepageStockVisibility($query))
                     ->whereIn('category_id', $this->categoryTreeIds($category, $activeCategoryChildren))
                     ->with($productEagerLoads)
                     ->latest()
@@ -124,6 +127,7 @@ class HomeController extends Controller
                 ->limit(12)
                 ->with(['product' => fn ($productQuery) => $productQuery
                     ->where('status', 'published')
+                    ->when($excludeOutOfStock, fn ($query) => $this->applyHomepageStockVisibility($query))
                     ->withReviewSummary()
                     ->with($productEagerLoads)])])
             ->latest('starts_at')
@@ -156,6 +160,39 @@ class HomeController extends Controller
             'hotDealEndDate' => $hotDealEndDate,
             'search' => $search,
         ]);
+    }
+
+    private function applyHomepageStockVisibility($query): void
+    {
+        $query->where(function ($availableProducts): void {
+            $availableProducts
+                ->where(function ($simpleProducts): void {
+                    $simpleProducts
+                        ->where('product_type', '!=', 'variable')
+                        ->where(function ($stock): void {
+                            $stock->where(function ($managed): void {
+                                $managed->where('manage_stock', true)->where('stock_quantity', '>', 0);
+                            })->orWhere(function ($manual): void {
+                                $manual->where('manage_stock', false)->whereIn('stock_status', ['in_stock', 'on_backorder']);
+                            });
+                        });
+                })
+                ->orWhere(function ($variableProducts): void {
+                    $variableProducts
+                        ->where('product_type', 'variable')
+                        ->whereHas('variations', function ($variations): void {
+                            $variations
+                                ->where('status', true)
+                                ->where(function ($stock): void {
+                                    $stock->where(function ($managed): void {
+                                        $managed->where('manage_stock', true)->where('stock_quantity', '>', 0);
+                                    })->orWhere(function ($manual): void {
+                                        $manual->where('manage_stock', false)->whereIn('stock_status', ['in_stock', 'on_backorder']);
+                                    });
+                                });
+                        });
+                });
+        });
     }
 
     /**

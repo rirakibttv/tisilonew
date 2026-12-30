@@ -484,6 +484,7 @@ class AdminPanelProvider extends PanelProvider
     {
         $items = [
             ['general', 'General Setting', Heroicon::OutlinedCog6Tooth],
+            ['business_logic', 'Business Logic', Heroicon::OutlinedAdjustmentsHorizontal],
             ['social', 'Social Media', Heroicon::OutlinedShare],
             ['contact', 'Contact Numbers', Heroicon::OutlinedPhone],
             ['order_restriction', 'Order Restriction', Heroicon::OutlinedAdjustmentsHorizontal],
