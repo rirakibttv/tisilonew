@@ -110,9 +110,25 @@
                 $productSpecifications->put($label, $value);
             }
         }
+
+        $descriptionForDisplay = (string) ($product->description ?? '');
+        $descriptionSpecificationPattern = '~<(h[1-6]|p)\\b[^>]*>\\s*(?:<(?:strong|b)\\b[^>]*>\\s*)?specifications?\\s*(?:</(?:strong|b)>\\s*)?</\\1>~i';
+        if (preg_match($descriptionSpecificationPattern, $descriptionForDisplay, $specificationHeading, PREG_OFFSET_CAPTURE)) {
+            $headingOffset = $specificationHeading[0][1];
+            $specificationContent = substr($descriptionForDisplay, $headingOffset + strlen($specificationHeading[0][0]));
+            $descriptionForDisplay = trim(substr($descriptionForDisplay, 0, $headingOffset));
+            $specificationLines = preg_split('~<br\\s*/?>|</(?:p|li|tr|div)>~i', $specificationContent) ?: [];
+
+            foreach ($specificationLines as $line) {
+                $plainLine = trim(html_entity_decode(strip_tags($line), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                if (preg_match('/^(.+?)\\s*:\\s*(.+)$/u', $plainLine, $parts)) {
+                    $productSpecifications->put(trim($parts[1]), trim($parts[2]));
+                }
+            }
+        }
     @endphp
 
-    <section class="storefront-shell grid items-start gap-7 py-6 lg:grid-cols-[minmax(0,.86fr)_minmax(0,1.04fr)] lg:gap-8">
+    <section class="storefront-shell grid items-start gap-7 pt-2 lg:grid-cols-[minmax(0,.86fr)_minmax(0,1.04fr)] lg:gap-8">
         <div>
             <nav aria-label="{{ __('Breadcrumb') }}" class="mb-4 text-xs text-slate-500">
                 <a href="{{ route('store.home') }}" class="hover:text-orange-600">{{ __('Home') }}</a>
@@ -282,7 +298,7 @@
         </div>
     </section>
 
-    <nav aria-label="{{ __('Product information') }}" class="storefront-shell mt-8 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
+    <nav aria-label="{{ __('Product information') }}" class="storefront-shell mt-[10px] rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
         <div class="flex flex-wrap justify-center gap-1">
             <a href="#product-description" class="rounded-xl px-4 py-3 text-sm font-black text-slate-600 transition hover:bg-orange-50 hover:text-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">{{ __('Description') }}</a>
             <a href="#product-specifications" class="rounded-xl px-4 py-3 text-sm font-black text-slate-600 transition hover:bg-orange-50 hover:text-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">{{ __('Specification') }}</a>
@@ -291,20 +307,43 @@
         </div>
     </nav>
 
-    <section id="product-description" class="scroll-mt-28 border-y border-slate-200 bg-white py-12">
-        <div class="storefront-shell">
-            <h2 class="text-2xl font-black text-slate-950">{{ __('Description') }}</h2>
-            <div class="prose prose-slate mt-5 max-w-none text-sm leading-7 text-slate-600">
-                @if ($product->description)
-                    {!! $product->description !!}
-                @else
-                    <p>{{ __('Product details will be added soon.') }}</p>
-                @endif
-            </div>
+    <section id="product-description" class="storefront-shell scroll-mt-28 mt-[10px] rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <h2 class="text-2xl font-black text-slate-950">{{ __('Description') }}</h2>
+        <div class="prose prose-slate mt-4 max-w-none text-sm leading-7 text-slate-600">
+            @if (filled($descriptionForDisplay))
+                {!! $descriptionForDisplay !!}
+            @else
+                <p>{{ __('Product details will be added soon.') }}</p>
+            @endif
         </div>
     </section>
 
-    <section id="product-specifications" class="storefront-shell scroll-mt-28 py-12">
+    <section class="storefront-shell mt-[10px] rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-label="{{ __('Customer reviews preview') }}">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+                <p class="text-xs font-black uppercase tracking-[.18em] text-orange-500">{{ __('Verified Customer Feedback') }}</p>
+                <h2 class="mt-1 text-xl font-black text-slate-950">{{ __('Customer Reviews') }}</h2>
+            </div>
+            <div class="text-right">
+                <p class="text-2xl font-black text-slate-950">{{ number_format($summary['review_rating'], 1) }}<span class="text-sm text-slate-400">/5</span></p>
+                <p class="text-xs font-bold text-amber-500">★★★★★ <span class="font-medium text-slate-500">{{ __('(:count reviews)', ['count' => $summary['review_count']]) }}</span></p>
+            </div>
+        </div>
+        @forelse ($product->approvedReviews->take(2) as $review)
+            <article class="border-b border-slate-100 py-4 last:border-b-0 last:pb-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <p class="font-black text-slate-900">{{ $review->public_reviewer_name }}</p>
+                    <span class="text-xs font-black text-amber-500">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
+                </div>
+                <p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">{{ $review->review }}</p>
+            </article>
+        @empty
+            <p class="pt-4 text-sm text-slate-500">{{ __('No published reviews yet') }}</p>
+        @endforelse
+        <a href="#product-reviews" class="mt-4 inline-flex text-sm font-black text-orange-600 hover:text-orange-700">{{ __('View all reviews') }} →</a>
+    </section>
+
+    <section id="product-specifications" class="storefront-shell scroll-mt-28 mt-[10px] rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <h2 class="text-2xl font-black text-slate-950">{{ __('Specification') }}</h2>
         @if ($productSpecifications->isNotEmpty())
             <dl class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white">
@@ -320,7 +359,7 @@
         @endif
     </section>
 
-    <section id="product-reviews" class="storefront-shell scroll-mt-24 py-12">
+    <section id="product-reviews" class="storefront-shell scroll-mt-24 mt-[10px]">
         <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
                 <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-100 pb-5">
                     <div>
@@ -366,7 +405,7 @@
         </div>
     </section>
 
-    <section id="product-qa" class="storefront-shell scroll-mt-28 py-12">
+    <section id="product-qa" tabindex="-1" class="storefront-shell scroll-mt-28 mt-[10px] mb-[10px]">
         <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
             <h2 class="text-2xl font-black text-slate-950">{{ __('Questions & Answers') }}</h2>
             <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">{{ __('Need more information about this product? Contact our team and we will be happy to help.') }}</p>
@@ -375,7 +414,7 @@
     </section>
 
     @if ($related->isNotEmpty())
-        <section class="storefront-shell py-14">
+        <section class="storefront-shell mt-[10px] pb-2">
             <h2 class="text-2xl font-black text-slate-950">{{ __('Related Products') }}</h2>
             <div data-product-grid class="storefront-product-grid mt-7 grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
                 @foreach ($related as $card)
