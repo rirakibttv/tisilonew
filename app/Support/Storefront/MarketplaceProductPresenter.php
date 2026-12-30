@@ -13,6 +13,14 @@ class MarketplaceProductPresenter
     /** @return array<string, mixed> */
     public static function summarize(Product $product): array
     {
+        $activeVariations = $product->product_type === 'variable'
+            ? $product->variations->where('status', true)
+            : collect();
+        $hasAvailableVariation = $activeVariations->contains(
+            fn ($variation): bool => $variation->stock_status === 'on_backorder'
+                || ($variation->stock_status !== 'out_of_stock' && (int) $variation->stock_quantity > 0),
+        );
+
         $marketplaceItems = $product->vendorListings
             ->where('status', VendorListingStatus::Approved)
             ->flatMap->items
@@ -35,6 +43,10 @@ class MarketplaceProductPresenter
             ->sortBy('price')
             ->values();
 
+        if ($product->product_type === 'variable' && ! $hasAvailableVariation) {
+            $marketplaceItems = collect();
+        }
+
         $lowestOffer = $marketplaceItems->first();
 
         if ($lowestOffer) {
@@ -47,13 +59,12 @@ class MarketplaceProductPresenter
             $canPurchase = true;
             $stockLabel = $available > 0 ? __(':count in stock', ['count' => $available]) : __('Available to order');
         } else {
-            $activeVariations = $product->variations->where('status', true);
             $pricedVariations = $activeVariations->filter(
                 fn ($variation): bool => (float) $variation->regular_price > 0,
             );
             $purchasableVariations = $pricedVariations->filter(
                 fn ($variation): bool => $variation->stock_status === 'on_backorder'
-                    || (int) $variation->stock_quantity > 0,
+                    || ($variation->stock_status !== 'out_of_stock' && (int) $variation->stock_quantity > 0),
             );
 
             $lowestVariation = ($purchasableVariations->isNotEmpty() ? $purchasableVariations : $pricedVariations)
@@ -74,12 +85,17 @@ class MarketplaceProductPresenter
             $vendorListingItemId = null;
 
             if ($product->product_type === 'variable') {
-                $available = $activeVariations->sum('stock_quantity');
+                $available = $activeVariations->sum(
+                    fn ($variation): int => $variation->stock_status === 'out_of_stock'
+                        ? 0
+                        : max(0, (int) $variation->stock_quantity),
+                );
                 $hasBackorder = $activeVariations->contains(
                     fn ($variation): bool => $variation->stock_status === 'on_backorder',
                 );
                 $canPurchase = $lowestVariation !== null
-                    && ((int) $lowestVariation->stock_quantity > 0 || $lowestVariation->stock_status === 'on_backorder')
+                    && ($lowestVariation->stock_status === 'on_backorder'
+                        || ($lowestVariation->stock_status !== 'out_of_stock' && (int) $lowestVariation->stock_quantity > 0))
                     && $price > 0;
                 $productVariationId = $canPurchase ? $lowestVariation->getKey() : null;
                 $stockLabel = $available > 0
