@@ -74,7 +74,7 @@ class HomeController extends Controller
         // remains visible even when it does not yet have published products.
         $categorySections = $categories
             ->where('show_on_homepage', true)
-            ->map(function (Category $category) use ($activeCategoryChildren, $productEagerLoads): array {
+            ->map(function (Category $category) use ($activeCategoryChildren, $productEagerLoads, $excludeOutOfStock): array {
                 $categoryProducts = Product::query()
                     ->withReviewSummary()
                     ->where('status', 'published')
