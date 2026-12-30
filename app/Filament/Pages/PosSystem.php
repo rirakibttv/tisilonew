@@ -107,7 +107,10 @@ class PosSystem extends Page
             ->flatMap(function (Product $product): array {
                 if ($product->product_type === 'variable') {
                     return $product->variations
-                        ->filter(fn ($variation): bool => $variation->stock_quantity > 0
+                        ->filter(fn ($variation): bool => (! $variation->manage_stock
+                                || $variation->stock_quantity > 0
+                                || $variation->stock_status === 'on_backorder')
+                            && $variation->stock_status !== 'out_of_stock'
                             && (float) ($variation->sale_price ?? $variation->regular_price) > 0)
                         ->map(fn ($variation): array => $this->catalogPresentation($product, $variation))
                         ->all();
@@ -385,7 +388,7 @@ class PosSystem extends Page
             'image' => filled($path) ? asset('storage/'.ltrim($path, '/')) : null,
             'price' => (float) ($variation?->sale_price ?? $variation?->regular_price ?? $product->sale_price ?? $product->regular_price),
             'stock' => $variation
-                ? (int) $variation->stock_quantity
+                ? ($variation->manage_stock ? (int) $variation->stock_quantity : null)
                 : ($product->manage_stock ? (int) $product->stock_quantity : null),
         ];
     }

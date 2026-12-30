@@ -56,10 +56,13 @@ class CatalogCartLineService
                 (float) ($variation?->sale_price ?? $variation?->regular_price ?? $product->sale_price ?? $product->regular_price),
             ),
             'available' => $variation
-                ? (int) $variation->stock_quantity
+                ? ($variation->stock_status === 'out_of_stock'
+                    ? 0
+                    : ($variation->manage_stock ? (int) $variation->stock_quantity : PHP_INT_MAX))
                 : ($product->manage_stock ? (int) $product->stock_quantity : PHP_INT_MAX),
             'backorders_allowed' => $variation
-                ? $variation->stock_status === 'on_backorder'
+                ? ($variation->stock_status === 'on_backorder'
+                    || (! $variation->manage_stock && $variation->stock_status !== 'out_of_stock'))
                 : ((! $product->manage_stock && $product->stock_status !== 'out_of_stock')
                     || $product->stock_status === 'on_backorder'),
         ];

@@ -30,7 +30,11 @@ class LandingCheckoutService
                         : ($variation->sku ?: 'Option '.$variation->id),
                     'image' => $variation->image ? asset('storage/'.ltrim($variation->image, '/')) : null,
                     'price' => (float) ($variation->sale_price ?? $variation->regular_price),
-                    'available' => $variation->stock_status === 'out_of_stock' ? 0 : min(99, $variation->stock_quantity),
+                    'available' => $variation->stock_status === 'out_of_stock'
+                        ? 0
+                        : ($variation->stock_status === 'on_backorder'
+                            ? 99
+                            : ($variation->manage_stock ? min(99, $variation->stock_quantity) : 99)),
                 ])->values()->all(),
             ];
         })->values()->all();
@@ -58,7 +62,11 @@ class LandingCheckoutService
 
         $quantity = (int) $selection['quantity'];
         $price = (float) ($variation?->sale_price ?? $variation?->regular_price ?? $product->sale_price ?? $product->regular_price);
-        $available = $variation ? $variation->stock_quantity : ($product->manage_stock ? $product->stock_quantity : 99);
+        $available = $variation
+            ? ($variation->stock_status === 'on_backorder'
+                ? 99
+                : ($variation->manage_stock ? $variation->stock_quantity : 99))
+            : ($product->manage_stock ? $product->stock_quantity : 99);
         if ($quantity < 1 || $quantity > 99 || $available < $quantity || ($variation?->stock_status ?? $product->stock_status) === 'out_of_stock') {
             throw ValidationException::withMessages(['quantity' => 'নির্বাচিত পরিমাণের পর্যাপ্ত স্টক নেই।']);
         }

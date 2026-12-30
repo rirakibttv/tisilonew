@@ -18,6 +18,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Exceptions\Halt;
 use Filament\Tables\Columns\IconColumn;
@@ -289,6 +290,8 @@ class VariationsRelationManager extends RelationManager
 
     protected function normalizeInventory(array $data): array
     {
+        $manageStock = (bool) ($data['manage_stock'] ?? true);
+        $data['manage_stock'] = $manageStock;
         $stockQuantity = (int) ($data['stock_quantity'] ?? 0);
 
         $lowStockThreshold = (int) (
@@ -321,17 +324,8 @@ class VariationsRelationManager extends RelationManager
 
         $stockStatus = $data['stock_status'] ?? 'in_stock';
 
-        /*
-         * Keep "On Backorder" as a manual status.
-         *
-         * Otherwise:
-         * stock = 0  -> Out of Stock
-         * stock > 0  -> In Stock
-         */
-        if ($stockStatus !== 'on_backorder') {
-            $data['stock_status'] = $stockQuantity > 0
-                ? 'in_stock'
-                : 'out_of_stock';
+        if ($manageStock && $stockQuantity <= 0 && $stockStatus === 'in_stock') {
+            $data['stock_status'] = 'out_of_stock';
         }
 
         return $data;
@@ -464,19 +458,26 @@ class VariationsRelationManager extends RelationManager
                 Section::make('Inventory')
                     ->columns(3)
                     ->schema([
+                        Toggle::make('manage_stock')
+                            ->label('Manage Stock')
+                            ->default(true)
+                            ->live(),
+
                         TextInput::make('stock_quantity')
                             ->label('Stock Quantity')
                             ->numeric()
                             ->default(0)
                             ->minValue(0)
-                            ->required(),
+                            ->required(fn (Get $get): bool => (bool) $get('manage_stock'))
+                            ->visible(fn (Get $get): bool => (bool) $get('manage_stock')),
 
                         TextInput::make('low_stock_threshold')
                             ->label('Low Stock Threshold')
                             ->numeric()
                             ->default(5)
                             ->minValue(0)
-                            ->required(),
+                            ->required(fn (Get $get): bool => (bool) $get('manage_stock'))
+                            ->visible(fn (Get $get): bool => (bool) $get('manage_stock')),
 
                         Select::make('stock_status')
                             ->label('Stock Status')
@@ -487,9 +488,7 @@ class VariationsRelationManager extends RelationManager
                             ])
                             ->default('in_stock')
                             ->required()
-                            ->helperText(
-                                'Stock status will be normalized automatically unless On Backorder is selected.'
-                            ),
+                            ->helperText('Out of Stock status remains in effect even when quantity is greater than zero.'),
                     ]),
 
                 Section::make('Additional Information')

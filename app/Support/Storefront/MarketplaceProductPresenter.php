@@ -18,7 +18,8 @@ class MarketplaceProductPresenter
             : collect();
         $hasAvailableVariation = $activeVariations->contains(
             fn ($variation): bool => $variation->stock_status === 'on_backorder'
-                || ($variation->stock_status !== 'out_of_stock' && (int) $variation->stock_quantity > 0),
+                || ($variation->stock_status !== 'out_of_stock'
+                    && (! $variation->manage_stock || (int) $variation->stock_quantity > 0)),
         );
 
         $marketplaceItems = $product->vendorListings
@@ -64,7 +65,8 @@ class MarketplaceProductPresenter
             );
             $purchasableVariations = $pricedVariations->filter(
                 fn ($variation): bool => $variation->stock_status === 'on_backorder'
-                    || ($variation->stock_status !== 'out_of_stock' && (int) $variation->stock_quantity > 0),
+                    || ($variation->stock_status !== 'out_of_stock'
+                        && (! $variation->manage_stock || (int) $variation->stock_quantity > 0)),
             );
 
             $lowestVariation = ($purchasableVariations->isNotEmpty() ? $purchasableVariations : $pricedVariations)
@@ -86,21 +88,27 @@ class MarketplaceProductPresenter
 
             if ($product->product_type === 'variable') {
                 $available = $activeVariations->sum(
-                    fn ($variation): int => $variation->stock_status === 'out_of_stock'
+                    fn ($variation): int => $variation->stock_status === 'out_of_stock' || ! $variation->manage_stock
                         ? 0
                         : max(0, (int) $variation->stock_quantity),
+                );
+                $hasUnlimitedStock = $activeVariations->contains(
+                    fn ($variation): bool => ! $variation->manage_stock && $variation->stock_status !== 'out_of_stock',
                 );
                 $hasBackorder = $activeVariations->contains(
                     fn ($variation): bool => $variation->stock_status === 'on_backorder',
                 );
                 $canPurchase = $lowestVariation !== null
                     && ($lowestVariation->stock_status === 'on_backorder'
-                        || ($lowestVariation->stock_status !== 'out_of_stock' && (int) $lowestVariation->stock_quantity > 0))
+                        || ($lowestVariation->stock_status !== 'out_of_stock'
+                            && (! $lowestVariation->manage_stock || (int) $lowestVariation->stock_quantity > 0)))
                     && $price > 0;
                 $productVariationId = $canPurchase ? $lowestVariation->getKey() : null;
-                $stockLabel = $available > 0
+                $stockLabel = $hasUnlimitedStock
+                    ? __('In Stock')
+                    : ($available > 0
                     ? __(':count in stock', ['count' => $available])
-                    : ($hasBackorder ? __('Pre-order') : __('Out of Stock'));
+                    : ($hasBackorder ? __('Pre-order') : __('Out of Stock')));
             } else {
                 $available = max(0, (int) $product->stock_quantity);
                 $hasUnlimitedStock = ! $product->manage_stock && $product->stock_status !== 'out_of_stock';

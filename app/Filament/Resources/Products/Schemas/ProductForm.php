@@ -276,19 +276,26 @@ class ProductForm
                                 |--------------------------------------------------------------------------
                                 */
 
+                                Toggle::make('manage_stock')
+                                    ->label('Manage Stock')
+                                    ->default(true)
+                                    ->live(),
+
                                 TextInput::make('stock_quantity')
                                     ->label('Stock Quantity')
                                     ->numeric()
                                     ->default(0)
                                     ->minValue(0)
-                                    ->required(),
+                                    ->required(fn (Get $get): bool => (bool) $get('manage_stock'))
+                                    ->visible(fn (Get $get): bool => (bool) $get('manage_stock')),
 
                                 TextInput::make('low_stock_threshold')
                                     ->label('Low Stock Threshold')
                                     ->numeric()
                                     ->default(5)
                                     ->minValue(0)
-                                    ->required(),
+                                    ->required(fn (Get $get): bool => (bool) $get('manage_stock'))
+                                    ->visible(fn (Get $get): bool => (bool) $get('manage_stock')),
 
                                 Select::make('stock_status')
                                     ->label('Stock Status')
@@ -301,7 +308,8 @@ class ProductForm
                                     ])
                                     ->default('in_stock')
                                     ->required()
-                                    ->native(false),
+                                    ->native(false)
+                                    ->helperText('Out of Stock status remains in effect even when quantity is greater than zero.'),
 
                                 /*
                                 |--------------------------------------------------------------------------

@@ -45,9 +45,11 @@
             ->filter(fn ($offer) => $offer['item']->available_quantity > 0 || $offer['item']->backorders_allowed)
             ->sortBy(fn ($offer) => (float) ($offer['item']->sale_price ?? $offer['item']->regular_price));
         $activeVariations = $product->variations->where('status', true)->sortBy([['is_default', 'desc'], ['sort_order', 'asc']])->values();
-        $selectedVariation = $activeVariations->first(fn ($variation) => $variation->stock_status !== 'out_of_stock' && $variation->stock_quantity > 0) ?? $activeVariations->first();
+        $selectedVariation = $activeVariations->first(fn ($variation) => $variation->stock_status !== 'out_of_stock'
+            && (! $variation->manage_stock || $variation->stock_quantity > 0 || $variation->stock_status === 'on_backorder')) ?? $activeVariations->first();
         $productInStock = $selectedVariation
-            ? $selectedVariation->stock_quantity > 0 || $selectedVariation->stock_status === 'on_backorder'
+            ? ($selectedVariation->stock_status !== 'out_of_stock'
+                && (! $selectedVariation->manage_stock || $selectedVariation->stock_quantity > 0 || $selectedVariation->stock_status === 'on_backorder'))
             : $summary['can_purchase'];
         $isFlashSale = (bool) ($summary['is_flash_sale'] ?? false);
         $displayPrice = $isFlashSale
@@ -64,7 +66,13 @@
                 'label' => $variation->attributeValues->isNotEmpty() ? $variation->attributeValues->map(fn ($value) => $value->attribute->name.': '.$value->value)->join(' · ') : ($variation->sku ?: 'Option '.$variation->id),
                 'price' => $isFlashSale ? (float) $summary['price'] : (float) ($variation->sale_price ?? $variation->regular_price),
                 'regular_price' => (float) $variation->regular_price,
-                'available' => $variation->stock_status === 'out_of_stock' ? 0 : (int) $variation->stock_quantity,
+                'available' => $variation->stock_status === 'out_of_stock'
+                    ? 0
+                    : ($variation->stock_status === 'on_backorder'
+                        ? 99
+                        : ($variation->manage_stock ? (int) $variation->stock_quantity : 99)),
+                'manage_stock' => (bool) $variation->manage_stock,
+                'on_backorder' => $variation->stock_status === 'on_backorder',
                 'image' => $variation->image ? asset('storage/'.ltrim($variation->image, '/')) : null,
                 'sku' => $variation->sku,
             ];
@@ -211,7 +219,7 @@
                         <label for="product-variation" data-product-variation-label class="block text-xs font-medium text-slate-600">{{ $variationOptions->firstWhere('id', $selectedVariation?->id)['label'] ?? __('Select Variation') }}</label>
                         <select id="product-variation" name="product_variation_id" required class="sr-only">
                             @foreach ($activeVariations as $variation)
-                                <option value="{{ $variation->id }}" @selected($selectedVariation?->id === $variation->id) @disabled($variation->stock_status === 'out_of_stock' || $variation->stock_quantity < 1)>
+                                <option value="{{ $variation->id }}" @selected($selectedVariation?->id === $variation->id) @disabled($variation->stock_status === 'out_of_stock' || ($variation->manage_stock && $variation->stock_status !== 'on_backorder' && $variation->stock_quantity < 1))>
                                     {{ $variation->attributeValues->isNotEmpty() ? $variation->attributeValues->map(fn ($value) => $value->attribute->name.': '.$value->value)->join(' · ') : 'Option '.$loop->iteration }}
                                     — ৳{{ number_format($isFlashSale ? $summary['price'] : (float) ($variation->sale_price ?? $variation->regular_price), 0) }}
                                 </option>
@@ -235,14 +243,14 @@
                         <p class="text-xs font-black text-slate-900">{{ __('Quantity') }}</p>
                         <div class="mt-1 inline-flex h-9 items-center overflow-hidden rounded-lg border border-slate-200 bg-white">
                             <button type="button" data-product-quantity-step="-1" aria-label="{{ __('Decrease quantity') }}" class="grid h-full w-9 place-items-center text-base font-bold text-slate-500 hover:bg-slate-50">−</button>
-                            <input data-product-quantity type="number" name="quantity" value="1" min="1" max="{{ max(1, (int) ($selectedVariation?->stock_quantity ?? 99)) }}" aria-label="{{ __('Quantity') }}" class="h-full w-10 border-x border-slate-200 text-center text-xs font-black [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none">
+                            <input data-product-quantity type="number" name="quantity" value="1" min="1" max="{{ max(1, (int) ($selectedVariation && $selectedVariation->manage_stock ? $selectedVariation->stock_quantity : 99)) }}" aria-label="{{ __('Quantity') }}" class="h-full w-10 border-x border-slate-200 text-center text-xs font-black [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none">
                             <button type="button" data-product-quantity-step="1" aria-label="{{ __('Increase quantity') }}" class="grid h-full w-9 place-items-center text-base font-bold text-slate-500 hover:bg-slate-50">+</button>
                         </div>
-                        <p data-product-stock-left class="mt-1 text-[11px] font-medium text-slate-600">{{ __('Only :count left', ['count' => (int) ($selectedVariation?->stock_quantity ?? $summary['available'])]) }}</p>
+                        <p data-product-stock-left class="mt-1 text-[11px] font-medium text-slate-600">{{ $selectedVariation && ! $selectedVariation->manage_stock ? __('In Stock') : __('Only :count left', ['count' => (int) ($selectedVariation?->stock_quantity ?? $summary['available'])]) }}</p>
                     </div>
                     <div class="mt-3 grid gap-2 sm:grid-cols-2">
-                        <button type="submit" name="redirect_to" value="cart" data-product-cart-button @disabled($selectedVariation && $selectedVariation->stock_quantity < 1) class="h-12 rounded-xl bg-orange-500 px-4 text-sm font-black text-white shadow-lg shadow-orange-500/20 hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-50">@svg('heroicon-o-shopping-cart', 'mr-2 inline size-5') {{ __('Add to Cart') }}</button>
-                        <button type="submit" name="redirect_to" value="checkout" data-product-cart-button @disabled($selectedVariation && $selectedVariation->stock_quantity < 1) class="h-12 rounded-xl bg-orange-500 px-4 text-sm font-black text-white shadow-lg shadow-orange-500/20 hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-50">@svg('heroicon-o-shopping-cart', 'mr-2 inline size-5') {{ __('Order Now') }}</button>
+                        <button type="submit" name="redirect_to" value="cart" data-product-cart-button @disabled($selectedVariation && ($selectedVariation->stock_status === 'out_of_stock' || ($selectedVariation->manage_stock && $selectedVariation->stock_status !== 'on_backorder' && $selectedVariation->stock_quantity < 1))) class="h-12 rounded-xl bg-orange-500 px-4 text-sm font-black text-white shadow-lg shadow-orange-500/20 hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-50">@svg('heroicon-o-shopping-cart', 'mr-2 inline size-5') {{ __('Add to Cart') }}</button>
+                        <button type="submit" name="redirect_to" value="checkout" data-product-cart-button @disabled($selectedVariation && ($selectedVariation->stock_status === 'out_of_stock' || ($selectedVariation->manage_stock && $selectedVariation->stock_status !== 'on_backorder' && $selectedVariation->stock_quantity < 1))) class="h-12 rounded-xl bg-orange-500 px-4 text-sm font-black text-white shadow-lg shadow-orange-500/20 hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-50">@svg('heroicon-o-shopping-cart', 'mr-2 inline size-5') {{ __('Order Now') }}</button>
                     </div>
                     @error('quantity')<p class="mt-3 text-sm font-bold text-rose-600">{{ $message }}</p>@enderror
                 </form>
@@ -257,6 +265,7 @@
                                 'discount' => __(':amount% off', ['amount' => '__AMOUNT__']),
                                 'inStock' => __('In Stock'),
                                 'outOfStock' => __('Out of Stock'),
+                                'preOrder' => __('Pre-order'),
                                 'notAvailable' => __('N/A'),
                                 'onlyLeft' => __('Only :count left', ['count' => '__COUNT__']),
                             ],

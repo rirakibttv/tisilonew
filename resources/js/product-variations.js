@@ -93,13 +93,19 @@ if (variationForm && variationData) {
         if (sku) sku.textContent = option.sku || messages.notAvailable || 'N/A';
         if (stock) {
             const available = Number(option.available) > 0;
-            stock.textContent = available ? (messages.inStock || 'In Stock') : (messages.outOfStock || 'Out of Stock');
+            stock.textContent = option.on_backorder
+                ? (messages.preOrder || 'Pre-order')
+                : (available ? (messages.inStock || 'In Stock') : (messages.outOfStock || 'Out of Stock'));
             stock.classList.toggle('text-emerald-600', available);
             stock.classList.toggle('text-amber-600', !available);
         }
         quantity.max = String(Math.max(1, Number(option.available)));
         quantity.value = String(Math.min(Number(quantity.value || 1), Number(quantity.max)));
-        if (stockLeft) stockLeft.textContent = (messages.onlyLeft || 'Only __COUNT__ left').replace('__COUNT__', new Intl.NumberFormat(locale).format(Number(option.available)));
+        if (stockLeft) stockLeft.textContent = option.on_backorder
+            ? (messages.preOrder || 'Pre-order')
+            : (option.manage_stock === false
+                ? (messages.inStock || 'In Stock')
+                : (messages.onlyLeft || 'Only __COUNT__ left').replace('__COUNT__', new Intl.NumberFormat(locale).format(Number(option.available))));
         cartButtons.forEach(button => { button.disabled = Number(option.available) < 1; });
         if (changeImage) {
             showImage(option.image || data.masterImage);

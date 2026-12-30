@@ -54,7 +54,7 @@ class MetaCatalogService
             ->with([
                 'brand:id,name',
                 'category.parent.parent',
-                'variations:id,product_id,regular_price,sale_price,stock_quantity,stock_status,status,sort_order',
+                'variations:id,product_id,regular_price,sale_price,manage_stock,stock_quantity,stock_status,status,sort_order',
                 'vendorListings' => fn ($query) => $query->where('status', VendorListingStatus::Approved->value),
                 'vendorListings.items' => fn ($query) => $query->where('status', VendorListingItemStatus::Active->value),
                 'vendorListings.items.stocks',

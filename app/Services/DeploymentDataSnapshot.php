@@ -212,7 +212,7 @@ class DeploymentDataSnapshot
                     'variations' => $product->variations->map(fn (ProductVariation $variation): array => [
                         ...Arr::only($variation->toArray(), [
                             'sku', 'barcode', 'purchase_price', 'regular_price', 'sale_price',
-                            'stock_quantity', 'low_stock_threshold', 'stock_status', 'image', 'weight', 'weight_unit',
+                            'manage_stock', 'stock_quantity', 'low_stock_threshold', 'stock_status', 'image', 'weight', 'weight_unit',
                             'status', 'is_default', 'sort_order',
                         ]),
                         'attribute_values' => $variation->attributeValues

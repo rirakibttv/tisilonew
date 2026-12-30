@@ -184,13 +184,17 @@ class CheckoutService
                 ->lockForUpdate()
                 ->find($variationId);
 
-            if (! $variation || $variation->stock_quantity < $quantity) {
+            if (! $variation
+                || $variation->stock_status === 'out_of_stock'
+                || ($variation->manage_stock && $variation->stock_status !== 'on_backorder' && $variation->stock_quantity < $quantity)) {
                 throw ValidationException::withMessages(['cart' => "{$product->name}-এর নির্বাচিত ভ্যারিয়েশনের পর্যাপ্ত স্টক নেই।"]);
             }
 
-            $variation->decrement('stock_quantity', $quantity);
-            if ($variation->fresh()->stock_quantity === 0) {
-                $variation->update(['stock_status' => 'out_of_stock']);
+            if ($variation->manage_stock && $variation->stock_quantity >= $quantity) {
+                $variation->decrement('stock_quantity', $quantity);
+                if ($variation->fresh()->stock_quantity === 0 && $variation->stock_status !== 'on_backorder') {
+                    $variation->update(['stock_status' => 'out_of_stock']);
+                }
             }
         } elseif ($product->manage_stock) {
             if ($product->stock_quantity < $quantity) {
@@ -234,8 +238,12 @@ class CheckoutService
                     $this->releaseVendorReservations($item);
                 } elseif ($item->product_variation_id) {
                     $variation = ProductVariation::query()->lockForUpdate()->find($item->product_variation_id);
-                    $variation?->increment('stock_quantity', $item->quantity);
-                    $variation?->update(['stock_status' => 'in_stock']);
+                    if ($variation?->manage_stock) {
+                        $variation->increment('stock_quantity', $item->quantity);
+                        if ($variation->stock_status === 'out_of_stock') {
+                            $variation->update(['stock_status' => 'in_stock']);
+                        }
+                    }
                 } elseif ($item->product?->manage_stock) {
                     $product = Product::query()->lockForUpdate()->find($item->product_id);
                     $product?->increment('stock_quantity', $item->quantity);

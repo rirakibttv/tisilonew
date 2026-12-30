@@ -612,6 +612,8 @@ class CreateProduct extends CreateRecord
                     |--------------------------------------------------------------------------
                     */
 
+                    $manageStock = (bool) ($variantData['manage_stock'] ?? true);
+                    $variantData['manage_stock'] = $manageStock;
                     $stockQuantity = (int) (
                         $variantData[
                             'stock_quantity'
@@ -624,18 +626,8 @@ class CreateProduct extends CreateRecord
                         ]
                         ?? 'in_stock';
 
-                    /*
-                     * On Backorder is deliberately
-                     * preserved as a manual option.
-                     */
-                    if (
-                        $stockStatus
-                        !== 'on_backorder'
-                    ) {
-                        $stockStatus =
-                            $stockQuantity > 0
-                                ? 'in_stock'
-                                : 'out_of_stock';
+                    if ($manageStock && $stockQuantity <= 0 && $stockStatus === 'in_stock') {
+                        $stockStatus = 'out_of_stock';
                     }
 
                     $variantData[

@@ -259,7 +259,8 @@ class ProductController extends Controller
                         ->where('status', true)
                         ->where('stock_status', '!=', 'out_of_stock')
                         ->where(fn (Builder $query) => $query
-                            ->where('stock_quantity', '>', 0)
+                            ->where('manage_stock', false)
+                            ->orWhere('stock_quantity', '>', 0)
                             ->orWhere('stock_status', 'on_backorder')));
             });
         });
@@ -283,7 +284,8 @@ class ProductController extends Controller
                         ->where('status', true)
                         ->where('stock_status', '!=', 'out_of_stock')
                         ->where(fn (Builder $query) => $query
-                            ->where('stock_quantity', '>', 0)
+                            ->where('manage_stock', false)
+                            ->orWhere('stock_quantity', '>', 0)
                             ->orWhere('stock_status', 'on_backorder')));
             });
         });
@@ -376,7 +378,7 @@ class ProductController extends Controller
         return [
             'brand:id,name,slug',
             'category:id,parent_id,name,slug',
-            'variations:id,product_id,sku,regular_price,sale_price,stock_quantity,stock_status,image,status,is_default,sort_order',
+            'variations:id,product_id,sku,regular_price,sale_price,manage_stock,stock_quantity,stock_status,image,status,is_default,sort_order',
             'vendorListings' => fn ($query) => $query->where('status', VendorListingStatus::Approved->value),
             'vendorListings.items' => fn ($query) => $query->where('status', VendorListingItemStatus::Active->value),
             'vendorListings.items.stocks',
