@@ -298,120 +298,115 @@
         </div>
     </section>
 
-    <nav aria-label="{{ __('Product information') }}" style="margin-top: 10px" class="storefront-shell mt-[10px] rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
-        <div class="flex flex-wrap justify-center gap-1">
-            <a href="#product-description" class="rounded-xl px-4 py-3 text-sm font-black text-slate-600 transition hover:bg-orange-50 hover:text-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">{{ __('Description') }}</a>
-            <a href="#product-specifications" class="rounded-xl px-4 py-3 text-sm font-black text-slate-600 transition hover:bg-orange-50 hover:text-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">{{ __('Specification') }}</a>
-            <a href="#product-reviews" class="rounded-xl px-4 py-3 text-sm font-black text-slate-600 transition hover:bg-orange-50 hover:text-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">{{ __('Review') }}</a>
-            <a href="#product-qa" class="rounded-xl px-4 py-3 text-sm font-black text-slate-600 transition hover:bg-orange-50 hover:text-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">{{ __('Q&A') }}</a>
+    <div data-product-information-tabs class="storefront-shell" style="margin-top: 10px">
+        <div role="tablist" aria-label="{{ __('Product information') }}" class="flex flex-wrap justify-center gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
+            <button type="button" id="product-tab-description" role="tab" aria-controls="product-panel-description" aria-selected="true" tabindex="0" data-product-tab="description" class="rounded-xl bg-orange-500 px-4 py-3 text-sm font-black text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">{{ __('Description') }}</button>
+            <button type="button" id="product-tab-specifications" role="tab" aria-controls="product-panel-specifications" aria-selected="false" tabindex="-1" data-product-tab="specifications" class="rounded-xl px-4 py-3 text-sm font-black text-slate-600 transition hover:bg-orange-50 hover:text-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">{{ __('Specification') }}</button>
+            <button type="button" id="product-tab-reviews" role="tab" aria-controls="product-panel-reviews" aria-selected="false" tabindex="-1" data-product-tab="reviews" class="rounded-xl px-4 py-3 text-sm font-black text-slate-600 transition hover:bg-orange-50 hover:text-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">{{ __('Review') }}</button>
+            <button type="button" id="product-tab-qa" role="tab" aria-controls="product-panel-qa" aria-selected="false" tabindex="-1" data-product-tab="qa" class="rounded-xl px-4 py-3 text-sm font-black text-slate-600 transition hover:bg-orange-50 hover:text-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">{{ __('Q&A') }}</button>
         </div>
-    </nav>
 
-    <section id="product-description" style="margin-top: 10px" class="storefront-shell scroll-mt-28 mt-[10px] rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-        <h2 class="text-2xl font-black text-slate-950">{{ __('Description') }}</h2>
-        <div class="prose prose-slate mt-4 max-w-none text-sm leading-7 text-slate-600">
-            @if (filled($descriptionForDisplay))
-                {!! $descriptionForDisplay !!}
-            @else
-                <p>{{ __('Product details will be added soon.') }}</p>
-            @endif
-        </div>
-    </section>
-
-    <section style="margin-top: 10px" class="storefront-shell mt-[10px] rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-label="{{ __('Customer reviews preview') }}">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <div>
-                <p class="text-xs font-black uppercase tracking-[.18em] text-orange-500">{{ __('Verified Customer Feedback') }}</p>
-                <h2 class="mt-1 text-xl font-black text-slate-950">{{ __('Customer Reviews') }}</h2>
+        <section id="product-panel-description" role="tabpanel" aria-labelledby="product-tab-description" data-product-panel="description" style="margin-top: 10px" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+            <h2 class="text-2xl font-black text-slate-950">{{ __('Description') }}</h2>
+            <div class="prose prose-slate mt-4 max-w-none text-sm leading-7 text-slate-600">
+                @if (filled($descriptionForDisplay))
+                    {!! $descriptionForDisplay !!}
+                @else
+                    <p>{{ __('Product details will be added soon.') }}</p>
+                @endif
             </div>
-            <div class="text-right">
-                <p class="text-2xl font-black text-slate-950">{{ number_format($summary['review_rating'], 1) }}<span class="text-sm text-slate-400">/5</span></p>
-                <p class="text-xs font-bold text-amber-500">★★★★★ <span class="font-medium text-slate-500">{{ __('(:count reviews)', ['count' => $summary['review_count']]) }}</span></p>
-            </div>
-        </div>
-        @forelse ($product->approvedReviews->take(2) as $review)
-            <article class="border-b border-slate-100 py-4 last:border-b-0 last:pb-0">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <p class="font-black text-slate-900">{{ $review->public_reviewer_name }}</p>
-                    <span class="text-xs font-black text-amber-500">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
-                </div>
-                <p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">{{ $review->review }}</p>
-            </article>
-        @empty
-            <p class="pt-4 text-sm text-slate-500">{{ __('No published reviews yet') }}</p>
-        @endforelse
-        <a href="#product-reviews" class="mt-4 inline-flex text-sm font-black text-orange-600 hover:text-orange-700">{{ __('View all reviews') }} →</a>
-    </section>
 
-    <section id="product-specifications" style="margin-top: 10px" class="storefront-shell scroll-mt-28 mt-[10px] rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-        <h2 class="text-2xl font-black text-slate-950">{{ __('Specification') }}</h2>
-        @if ($productSpecifications->isNotEmpty())
-            <dl class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                @foreach ($productSpecifications as $label => $value)
-                    <div class="grid gap-1 border-b border-slate-100 px-4 py-3 last:border-b-0 sm:grid-cols-[minmax(10rem,.35fr)_1fr] sm:gap-4 sm:px-5">
-                        <dt class="text-sm font-bold text-slate-500">{{ $label }}</dt>
-                        <dd class="text-sm font-semibold text-slate-900">{{ $value }}</dd>
-                    </div>
-                @endforeach
-            </dl>
-        @else
-            <p class="mt-5 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-500">{{ __('Product specifications will be added soon.') }}</p>
-        @endif
-    </section>
-
-    <section id="product-reviews" style="margin-top: 10px" class="storefront-shell scroll-mt-24 mt-[10px]">
-        <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-                <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-100 pb-5">
+            <div style="margin-top: 10px" class="rounded-2xl border border-slate-200 p-4 sm:p-5" aria-label="{{ __('Customer reviews preview') }}">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                     <div>
                         <p class="text-xs font-black uppercase tracking-[.18em] text-orange-500">{{ __('Verified Customer Feedback') }}</p>
-                        <h2 class="mt-2 text-2xl font-black text-slate-950">{{ __('Customer Reviews') }}</h2>
+                        <h3 class="mt-1 text-xl font-black text-slate-950">{{ __('Customer Reviews') }}</h3>
                     </div>
                     <div class="text-right">
-                        <p class="text-3xl font-black text-slate-950">{{ number_format($summary['review_rating'], 1) }}<span class="text-base text-slate-400">/5</span></p>
-                        <p class="text-sm font-bold text-amber-500">★★★★★ <span class="font-medium text-slate-500">{{ __('(:count reviews)', ['count' => $summary['review_count']]) }}</span></p>
+                        <p class="text-2xl font-black text-slate-950">{{ number_format($summary['review_rating'], 1) }}<span class="text-sm text-slate-400">/5</span></p>
+                        <p class="text-xs font-bold text-amber-500">★★★★★ <span class="font-medium text-slate-500">{{ __('(:count reviews)', ['count' => $summary['review_count']]) }}</span></p>
                     </div>
                 </div>
+                @forelse ($product->approvedReviews->take(2) as $review)
+                    <article class="border-b border-slate-100 py-4 last:border-b-0 last:pb-0">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="font-black text-slate-900">{{ $review->public_reviewer_name }}</p>
+                            <span class="text-xs font-black text-amber-500">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
+                        </div>
+                        <p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">{{ $review->review }}</p>
+                    </article>
+                @empty
+                    <p class="pt-4 text-sm text-slate-500">{{ __('No published reviews yet') }}</p>
+                @endforelse
+                <button type="button" data-product-tab-link="reviews" class="mt-4 inline-flex text-sm font-black text-orange-600 hover:text-orange-700">{{ __('View all reviews') }} →</button>
+            </div>
+        </section>
 
-                @if ($product->approvedReviews->isNotEmpty())
-                    <div class="divide-y divide-slate-100">
-                        @foreach ($product->approvedReviews as $review)
-                            <article class="py-5 first:pt-6 last:pb-0">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <div>
-                                        <p class="font-black text-slate-900">{{ $review->public_reviewer_name }}</p>
-                                        <div class="mt-1 flex flex-wrap items-center gap-2 text-xs">
-                                            <span class="font-black text-amber-500">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
-                                            @if ($review->is_verified_purchase)
-                                                <span class="rounded-full bg-emerald-50 px-2 py-1 font-bold text-emerald-700">✓ {{ __('Verified Purchase') }}</span>
-                                            @endif
-                                        </div>
+        <section id="product-panel-specifications" role="tabpanel" aria-labelledby="product-tab-specifications" data-product-panel="specifications" hidden style="margin-top: 10px" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+            <h2 class="text-2xl font-black text-slate-950">{{ __('Specification') }}</h2>
+            @if ($productSpecifications->isNotEmpty())
+                <dl class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                    @foreach ($productSpecifications as $label => $value)
+                        <div class="grid gap-1 border-b border-slate-100 px-4 py-3 last:border-b-0 sm:grid-cols-[minmax(10rem,.35fr)_1fr] sm:gap-4 sm:px-5">
+                            <dt class="text-sm font-bold text-slate-500">{{ $label }}</dt>
+                            <dd class="text-sm font-semibold text-slate-900">{{ $value }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            @else
+                <p class="mt-5 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-500">{{ __('Product specifications will be added soon.') }}</p>
+            @endif
+        </section>
+
+        <section id="product-panel-reviews" role="tabpanel" aria-labelledby="product-tab-reviews" data-product-panel="reviews" hidden style="margin-top: 10px" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+            <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-100 pb-5">
+                <div>
+                    <p class="text-xs font-black uppercase tracking-[.18em] text-orange-500">{{ __('Verified Customer Feedback') }}</p>
+                    <h2 class="mt-2 text-2xl font-black text-slate-950">{{ __('Customer Reviews') }}</h2>
+                </div>
+                <div class="text-right">
+                    <p class="text-3xl font-black text-slate-950">{{ number_format($summary['review_rating'], 1) }}<span class="text-base text-slate-400">/5</span></p>
+                    <p class="text-sm font-bold text-amber-500">★★★★★ <span class="font-medium text-slate-500">{{ __('(:count reviews)', ['count' => $summary['review_count']]) }}</span></p>
+                </div>
+            </div>
+            @if ($product->approvedReviews->isNotEmpty())
+                <div class="divide-y divide-slate-100">
+                    @foreach ($product->approvedReviews as $review)
+                        <article class="py-5 first:pt-6 last:pb-0">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <p class="font-black text-slate-900">{{ $review->public_reviewer_name }}</p>
+                                    <div class="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                                        <span class="font-black text-amber-500">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
+                                        @if ($review->is_verified_purchase)
+                                            <span class="rounded-full bg-emerald-50 px-2 py-1 font-bold text-emerald-700">✓ {{ __('Verified Purchase') }}</span>
+                                        @endif
                                     </div>
-                                    <time class="text-xs text-slate-400" datetime="{{ ($review->published_at ?? $review->created_at)->toAtomString() }}">{{ ($review->published_at ?? $review->created_at)->format('d M Y') }}</time>
                                 </div>
-                                @if ($review->title)
-                                    <h3 class="mt-3 font-black text-slate-900">{{ $review->title }}</h3>
-                                @endif
-                                <p class="mt-2 whitespace-pre-line text-sm leading-7 text-slate-600">{{ $review->review }}</p>
-                            </article>
-                        @endforeach
-                    </div>
-                @else
-                    <div class="py-12 text-center">
-                        <span class="mx-auto grid size-14 place-items-center rounded-2xl bg-orange-50 text-2xl text-orange-500">★</span>
-                        <p class="mt-4 font-black text-slate-900">{{ __('No published reviews yet') }}</p>
-                        <p class="mt-1 text-sm text-slate-500">{{ __('Buy this product and share the first experience.') }}</p>
-                    </div>
-                @endif
-        </div>
-    </section>
+                                <time class="text-xs text-slate-400" datetime="{{ ($review->published_at ?? $review->created_at)->toAtomString() }}">{{ ($review->published_at ?? $review->created_at)->format('d M Y') }}</time>
+                            </div>
+                            @if ($review->title)
+                                <h3 class="mt-3 font-black text-slate-900">{{ $review->title }}</h3>
+                            @endif
+                            <p class="mt-2 whitespace-pre-line text-sm leading-7 text-slate-600">{{ $review->review }}</p>
+                        </article>
+                    @endforeach
+                </div>
+            @else
+                <div class="py-12 text-center">
+                    <span class="mx-auto grid size-14 place-items-center rounded-2xl bg-orange-50 text-2xl text-orange-500">★</span>
+                    <p class="mt-4 font-black text-slate-900">{{ __('No published reviews yet') }}</p>
+                    <p class="mt-1 text-sm text-slate-500">{{ __('Buy this product and share the first experience.') }}</p>
+                </div>
+            @endif
+        </section>
 
-    <section id="product-qa" tabindex="-1" style="margin-top: 10px; margin-bottom: 10px" class="storefront-shell scroll-mt-28 mt-[10px] mb-[10px]">
-        <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <section id="product-panel-qa" role="tabpanel" aria-labelledby="product-tab-qa" data-product-panel="qa" hidden style="margin-top: 10px" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
             <h2 class="text-2xl font-black text-slate-950">{{ __('Questions & Answers') }}</h2>
             <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">{{ __('Need more information about this product? Contact our team and we will be happy to help.') }}</p>
             <a href="{{ route('store.contact') }}" class="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-orange-500 px-5 text-sm font-black text-white transition hover:bg-orange-600">{{ __('Ask a Question') }}</a>
-        </div>
-    </section>
+        </section>
+    </div>
 
     @if ($related->isNotEmpty())
         <section style="margin-top: 10px" class="storefront-shell mt-[10px] pb-2">
