@@ -298,7 +298,7 @@
         </div>
     </section>
 
-    <nav aria-label="{{ __('Product information') }}" class="storefront-shell mt-[10px] rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
+    <nav aria-label="{{ __('Product information') }}" style="margin-top: 10px" class="storefront-shell mt-[10px] rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
         <div class="flex flex-wrap justify-center gap-1">
             <a href="#product-description" class="rounded-xl px-4 py-3 text-sm font-black text-slate-600 transition hover:bg-orange-50 hover:text-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">{{ __('Description') }}</a>
             <a href="#product-specifications" class="rounded-xl px-4 py-3 text-sm font-black text-slate-600 transition hover:bg-orange-50 hover:text-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">{{ __('Specification') }}</a>
@@ -307,7 +307,7 @@
         </div>
     </nav>
 
-    <section id="product-description" class="storefront-shell scroll-mt-28 mt-[10px] rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+    <section id="product-description" style="margin-top: 10px" class="storefront-shell scroll-mt-28 mt-[10px] rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <h2 class="text-2xl font-black text-slate-950">{{ __('Description') }}</h2>
         <div class="prose prose-slate mt-4 max-w-none text-sm leading-7 text-slate-600">
             @if (filled($descriptionForDisplay))
@@ -318,7 +318,7 @@
         </div>
     </section>
 
-    <section class="storefront-shell mt-[10px] rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-label="{{ __('Customer reviews preview') }}">
+    <section style="margin-top: 10px" class="storefront-shell mt-[10px] rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-label="{{ __('Customer reviews preview') }}">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
                 <p class="text-xs font-black uppercase tracking-[.18em] text-orange-500">{{ __('Verified Customer Feedback') }}</p>
@@ -343,7 +343,7 @@
         <a href="#product-reviews" class="mt-4 inline-flex text-sm font-black text-orange-600 hover:text-orange-700">{{ __('View all reviews') }} →</a>
     </section>
 
-    <section id="product-specifications" class="storefront-shell scroll-mt-28 mt-[10px] rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+    <section id="product-specifications" style="margin-top: 10px" class="storefront-shell scroll-mt-28 mt-[10px] rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <h2 class="text-2xl font-black text-slate-950">{{ __('Specification') }}</h2>
         @if ($productSpecifications->isNotEmpty())
             <dl class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white">
@@ -359,7 +359,7 @@
         @endif
     </section>
 
-    <section id="product-reviews" class="storefront-shell scroll-mt-24 mt-[10px]">
+    <section id="product-reviews" style="margin-top: 10px" class="storefront-shell scroll-mt-24 mt-[10px]">
         <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
                 <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-100 pb-5">
                     <div>
@@ -405,7 +405,7 @@
         </div>
     </section>
 
-    <section id="product-qa" tabindex="-1" class="storefront-shell scroll-mt-28 mt-[10px] mb-[10px]">
+    <section id="product-qa" tabindex="-1" style="margin-top: 10px; margin-bottom: 10px" class="storefront-shell scroll-mt-28 mt-[10px] mb-[10px]">
         <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
             <h2 class="text-2xl font-black text-slate-950">{{ __('Questions & Answers') }}</h2>
             <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">{{ __('Need more information about this product? Contact our team and we will be happy to help.') }}</p>
@@ -414,7 +414,7 @@
     </section>
 
     @if ($related->isNotEmpty())
-        <section class="storefront-shell mt-[10px] pb-2">
+        <section style="margin-top: 10px" class="storefront-shell mt-[10px] pb-2">
             <h2 class="text-2xl font-black text-slate-950">{{ __('Related Products') }}</h2>
             <div data-product-grid class="storefront-product-grid mt-7 grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
                 @foreach ($related as $card)
