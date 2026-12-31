@@ -92,7 +92,8 @@ if (campaignForm && campaignData) {
         if (selectedVariationLabel) selectedVariationLabel.textContent = option?.attribute_name || messages.variation || 'Variation';
         if (selectedVariationValue) {
             const selectedButton = variationOptions?.querySelector(`[data-variation-option="${variation.value}"]`);
-            selectedVariationValue.textContent = option?.attribute_value || selectedButton?.dataset.variationValue || '';
+            const selectedSelectOption = variation.selectedOptions?.[0];
+            selectedVariationValue.textContent = selectedSelectOption?.dataset.variationValue || selectedButton?.dataset.variationValue || option?.attribute_value || '';
             selectedVariationValue.classList.toggle('hidden', !option);
         }
     };
@@ -145,6 +146,7 @@ if (campaignForm && campaignData) {
         selected.variations.forEach(item => {
             const option = new Option(`${item.label} — ${money(item.price)}${item.available < 1 ? ` (${messages.outOfStock || 'Out of Stock'})` : ''}`, item.id);
             option.disabled = item.available < 1;
+            option.dataset.variationValue = item.attribute_value || item.label;
             variation.add(option);
             variationOptions?.append(variationButton(item));
         });

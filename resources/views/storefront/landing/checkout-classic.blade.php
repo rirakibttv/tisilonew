@@ -61,7 +61,7 @@
                     <div class="flex items-center justify-between gap-3"><label for="campaign-variation" data-selected-variation-label class="text-sm font-bold">{{ $selectedVariation['attribute_name'] ?? __('Variation') }}</label></div>
                     <select id="campaign-variation" name="product_variation_id" @disabled(! $selectedProduct['variable']) @required($selectedProduct['variable']) class="sr-only">
                         @foreach($selectedProduct['variations'] as $variation)
-                            <option value="{{ $variation['id'] }}" @selected($initialSelection['product_variation_id'] === $variation['id']) @disabled($variation['available'] < 1)>{{ $variation['label'] }} — ৳{{ number_format($variation['price'], 2) }}</option>
+                            <option value="{{ $variation['id'] }}" data-variation-value="{{ $variation['attribute_value'] }}" @selected($initialSelection['product_variation_id'] === $variation['id']) @disabled($variation['available'] < 1)>{{ $variation['label'] }} — ৳{{ number_format($variation['price'], 2) }}</option>
                         @endforeach
                     </select>
                     <div data-variation-options class="mt-2 grid grid-cols-1 gap-2 pb-2" role="group" aria-label="{{ __('Select Product Variation') }}">
