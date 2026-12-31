@@ -51,6 +51,7 @@
         .campaign-green-bg { background-color: var(--campaign-green); }
         .campaign-green-text { color: var(--campaign-green); }
         .campaign-green-border { border-color: var(--campaign-green); }
+        main[data-landing-sections] > section { padding-block: 10px !important; }
         main[data-landing-sections] > section + section { margin-top: 10px !important; }
         .campaign-variation-option[aria-pressed="true"] { border-color: var(--campaign-green); box-shadow: 0 0 0 3px rgb(7 133 47 / 16%); }
         .campaign-variation-option[aria-pressed="true"] .campaign-variation-check { display: grid; background-color: var(--campaign-green); }
@@ -69,7 +70,7 @@
     @endif
 
     <header class="bg-gradient-to-r from-[#053b19] via-[#079433] to-[#053b19] text-white shadow-md">
-        <div class="storefront-shell grid min-h-24 items-center gap-4 py-4 md:grid-cols-[180px_minmax(0,1fr)_auto]">
+        <div class="storefront-shell grid items-center gap-4 py-[10px] md:grid-cols-[180px_minmax(0,1fr)_auto]">
             <a href="{{ route('store.home') }}" class="justify-self-center md:justify-self-start" aria-label="{{ __('Tisilo homepage') }}">
                 @if($logoUrl)
                     <img src="{{ $logoUrl }}" alt="{{ $generalSettings['site_title'] ?? 'Tisilo' }}" class="h-10 w-auto object-contain">
