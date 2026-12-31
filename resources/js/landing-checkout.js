@@ -13,6 +13,7 @@ if (campaignForm && campaignData) {
     const districtOptions = campaignForm.querySelector('[data-district-options]');
     const variationOptions = campaignForm.querySelector('[data-variation-options]');
     const selectedVariationLabel = campaignForm.querySelector('[data-selected-variation-label]');
+    const selectedVariationValue = campaignForm.querySelector('[data-selected-variation-value]');
     const submit = campaignForm.querySelector('[data-campaign-submit]');
     const status = campaignForm.querySelector('[data-quote-status]');
     const retry = campaignForm.querySelector('[data-quote-retry]');
@@ -88,7 +89,11 @@ if (campaignForm && campaignData) {
         variationOptions?.querySelectorAll('[data-variation-option]').forEach(button => {
             button.setAttribute('aria-pressed', String(button.dataset.variationOption === variation.value));
         });
-        if (selectedVariationLabel) selectedVariationLabel.textContent = option?.label || '';
+        if (selectedVariationLabel) selectedVariationLabel.textContent = option?.attribute_name || messages.variation || 'Variation';
+        if (selectedVariationValue) {
+            selectedVariationValue.textContent = option?.attribute_value || '';
+            selectedVariationValue.classList.toggle('hidden', !option);
+        }
     };
     const variationButton = item => {
         const button = document.createElement('button');
@@ -114,7 +119,7 @@ if (campaignForm && campaignData) {
 
         const label = document.createElement('span');
         label.className = 'min-w-0 flex-1 break-words text-sm font-bold leading-5';
-        label.textContent = item.label;
+        label.textContent = item.attribute_value || item.label;
         button.append(label);
 
         const price = document.createElement('span');

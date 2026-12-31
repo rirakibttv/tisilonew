@@ -64,6 +64,12 @@
             return [
                 'id' => $variation->id,
                 'label' => $variation->attributeValues->isNotEmpty() ? $variation->attributeValues->map(fn ($value) => $value->attribute->name.': '.$value->value)->join(' · ') : ($variation->sku ?: 'Option '.$variation->id),
+                'attribute_name' => $variation->attributeValues->isNotEmpty()
+                    ? $variation->attributeValues->map(fn ($value) => $value->attribute->name)->unique()->join(' · ')
+                    : __('Variation'),
+                'attribute_value' => $variation->attributeValues->isNotEmpty()
+                    ? $variation->attributeValues->map(fn ($value) => $value->value)->join(' · ')
+                    : ($variation->sku ?: 'Option '.$variation->id),
                 'price' => $isFlashSale ? (float) $summary['price'] : (float) ($variation->sale_price ?? $variation->regular_price),
                 'regular_price' => (float) $variation->regular_price,
                 'available' => $variation->stock_status === 'out_of_stock'
@@ -232,7 +238,7 @@
                     <input type="hidden" name="product_id" value="{{ $product->id }}">
 
                     @if ($product->product_type === 'variable' && $activeVariations->isNotEmpty())
-                        <label for="product-variation" data-product-variation-label class="block text-xs font-medium text-slate-600">{{ $variationOptions->firstWhere('id', $selectedVariation?->id)['label'] ?? __('Select Variation') }}</label>
+                        <label for="product-variation" data-product-variation-label class="block text-xs font-medium text-slate-600">{{ $variationOptions->firstWhere('id', $selectedVariation?->id)['attribute_name'] ?? __('Select Variation') }}</label>
                         <select id="product-variation" name="product_variation_id" required class="sr-only">
                             @foreach ($activeVariations as $variation)
                                 <option value="{{ $variation->id }}" @selected($selectedVariation?->id === $variation->id) @disabled($variation->stock_status === 'out_of_stock' || ($variation->manage_stock && $variation->stock_status !== 'on_backorder' && $variation->stock_quantity < 1))>
@@ -243,12 +249,14 @@
                         </select>
                         <div data-product-variation-options class="mt-3 flex flex-wrap gap-2" role="group" aria-label="{{ __('Select Product Variation') }}">
                             @foreach($variationOptions as $option)
-                                <button type="button" data-product-variation-option="{{ $option['id'] }}" aria-label="{{ $option['label'] }} — ৳{{ number_format($option['price'], 0) }}" aria-pressed="{{ $selectedVariation?->id === $option['id'] ? 'true' : 'false' }}" @disabled($option['available'] < 1) @class(['product-variation-option relative flex max-w-full items-center rounded-xl border-2 border-slate-200 bg-white text-left transition hover:border-orange-300 disabled:cursor-not-allowed disabled:opacity-45', 'size-20 p-1.5' => $option['image'], 'min-h-16 min-w-36 px-3 py-2' => ! $option['image']])>
+                                <button type="button" data-product-variation-option="{{ $option['id'] }}" aria-label="{{ $option['label'] }} — ৳{{ number_format($option['price'], 0) }}" aria-pressed="{{ $selectedVariation?->id === $option['id'] ? 'true' : 'false' }}" @disabled($option['available'] < 1) class="product-variation-option relative flex w-32 max-w-full flex-col items-center gap-2 rounded-xl border-2 border-slate-200 bg-white p-2 text-center transition hover:border-orange-300 disabled:cursor-not-allowed disabled:opacity-45">
+                                    <span class="w-full break-words text-xs font-bold leading-4">{{ $option['attribute_value'] }}</span>
                                     @if($option['image'])
-                                        <img src="{{ $option['image'] }}" alt="" loading="lazy" class="size-full rounded-lg bg-slate-50 object-cover"><span class="sr-only">{{ $option['label'] }}</span>
+                                        <img src="{{ $option['image'] }}" alt="{{ $option['attribute_value'] }}" loading="lazy" class="size-20 rounded-lg bg-slate-50 object-cover">
                                     @else
-                                        <span class="min-w-0"><span class="block break-words text-xs font-bold leading-5">{{ $option['label'] }}</span><span class="mt-1 block text-sm font-black text-orange-600">৳{{ number_format($option['price'], 0) }}</span></span>
+                                        <span class="grid size-20 place-items-center rounded-lg bg-slate-50 text-2xl font-black text-slate-300">{{ mb_strtoupper(mb_substr($product->name, 0, 1)) }}</span>
                                     @endif
+                                    <span class="text-sm font-black text-orange-600">৳{{ number_format($option['price'], 0) }}</span>
                                     <span class="product-variation-check absolute right-1.5 top-1.5 hidden size-5 place-items-center rounded-full bg-orange-500 text-[10px] font-black text-white">✓</span>
                                 </button>
                             @endforeach

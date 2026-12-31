@@ -78,7 +78,7 @@ if (variationForm && variationData) {
         cards?.querySelectorAll('[data-product-variation-option]').forEach(card => {
             card.setAttribute('aria-pressed', String(card.dataset.productVariationOption === String(option.id)));
         });
-        if (label) label.textContent = option.label;
+        if (label) label.textContent = option.attribute_name || option.label;
         if (price) price.textContent = money(option.price);
         const hasDiscount = Number(option.regular_price) > Number(option.price);
         if (regularPrice) {

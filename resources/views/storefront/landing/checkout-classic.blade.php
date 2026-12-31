@@ -44,7 +44,10 @@
                 <div class="grid min-h-28 grid-cols-[minmax(0,1fr)_104px_112px] items-center bg-slate-50 text-sm">
                     <div class="flex min-w-0 items-center gap-2 border-r border-white px-3 py-3">
                         <img data-campaign-image src="{{ $selectedProduct['image'] ?: '' }}" alt="{{ $selectedProduct['name'] }}" @class(['size-16 shrink-0 object-cover', 'hidden' => ! $selectedProduct['image']])>
-                        <span data-campaign-name class="line-clamp-2 font-semibold">{{ $selectedProduct['name'] }}</span>
+                        <div class="min-w-0">
+                            <span data-campaign-name class="line-clamp-2 font-semibold">{{ $selectedProduct['name'] }}</span>
+                            <span data-selected-variation-value @class(['mt-1 block text-xs font-bold text-slate-600', 'hidden' => ! $selectedVariation])>{{ $selectedVariation['attribute_value'] ?? '' }}</span>
+                        </div>
                     </div>
                     <div class="flex items-center justify-center border-r border-white px-1">
                         <button type="button" data-quantity-step="-1" class="grid size-8 place-items-center border border-slate-200 bg-white text-base font-black" aria-label="{{ __('Decrease quantity') }}">−</button>
@@ -55,7 +58,7 @@
                 </div>
 
                 <div data-variation-field @class(['mt-4', 'hidden' => ! $selectedProduct['variable']])>
-                    <div class="flex items-center justify-between gap-3"><label for="campaign-variation" class="text-sm font-bold">{{ __('Variation') }}</label><span data-selected-variation-label class="text-sm text-slate-500">{{ $selectedVariation['label'] ?? '' }}</span></div>
+                    <div class="flex items-center justify-between gap-3"><label for="campaign-variation" data-selected-variation-label class="text-sm font-bold">{{ $selectedVariation['attribute_name'] ?? __('Variation') }}</label></div>
                     <select id="campaign-variation" name="product_variation_id" @disabled(! $selectedProduct['variable']) @required($selectedProduct['variable']) class="sr-only">
                         @foreach($selectedProduct['variations'] as $variation)
                             <option value="{{ $variation['id'] }}" @selected($initialSelection['product_variation_id'] === $variation['id']) @disabled($variation['available'] < 1)>{{ $variation['label'] }} — ৳{{ number_format($variation['price'], 2) }}</option>
@@ -66,7 +69,7 @@
                             <button type="button" data-variation-option="{{ $variation['id'] }}" aria-pressed="{{ $initialSelection['product_variation_id'] === $variation['id'] ? 'true' : 'false' }}" @disabled($variation['available'] < 1) class="campaign-variation-option relative flex w-full items-center gap-3 rounded-lg border-2 border-slate-200 bg-white p-2 text-left disabled:opacity-40">
                                 <span class="campaign-variation-check absolute right-1 top-1 hidden size-5 place-items-center rounded-full text-[10px] font-black text-white">✓</span>
                                 @if($variation['image'])<img src="{{ $variation['image'] }}" alt="{{ $variation['label'] }}" loading="lazy" class="size-14 shrink-0 object-cover">@endif
-                                <span class="min-w-0 flex-1 text-sm font-bold leading-5">{{ $variation['label'] }}</span>
+                                <span class="min-w-0 flex-1 text-sm font-bold leading-5">{{ $variation['attribute_value'] }}</span>
                                 <span class="campaign-text shrink-0 pr-7 text-base font-black">৳{{ number_format($variation['price'], 2) }}</span>
                             </button>
                         @endforeach

@@ -28,6 +28,12 @@ class LandingCheckoutService
                     'label' => $variation->attributeValues->isNotEmpty()
                         ? $variation->attributeValues->map(fn ($value) => $value->attribute->name.': '.$value->value)->join(' · ')
                         : ($variation->sku ?: 'Option '.$variation->id),
+                    'attribute_name' => $variation->attributeValues->isNotEmpty()
+                        ? $variation->attributeValues->map(fn ($value) => $value->attribute->name)->unique()->join(' · ')
+                        : __('Variation'),
+                    'attribute_value' => $variation->attributeValues->isNotEmpty()
+                        ? $variation->attributeValues->map(fn ($value) => $value->value)->join(' · ')
+                        : ($variation->sku ?: 'Option '.$variation->id),
                     'image' => $variation->image ? asset('storage/'.ltrim($variation->image, '/')) : null,
                     'price' => (float) ($variation->sale_price ?? $variation->regular_price),
                     'available' => $variation->stock_status === 'out_of_stock'
