@@ -91,7 +91,8 @@ if (campaignForm && campaignData) {
         });
         if (selectedVariationLabel) selectedVariationLabel.textContent = option?.attribute_name || messages.variation || 'Variation';
         if (selectedVariationValue) {
-            selectedVariationValue.textContent = option?.attribute_value || '';
+            const selectedButton = variationOptions?.querySelector(`[data-variation-option="${variation.value}"]`);
+            selectedVariationValue.textContent = option?.attribute_value || selectedButton?.dataset.variationValue || '';
             selectedVariationValue.classList.toggle('hidden', !option);
         }
     };
@@ -99,6 +100,7 @@ if (campaignForm && campaignData) {
         const button = document.createElement('button');
         button.type = 'button';
         button.dataset.variationOption = item.id;
+        button.dataset.variationValue = item.attribute_value || item.label;
         button.disabled = item.available < 1;
         button.setAttribute('aria-pressed', 'false');
         button.className = 'campaign-variation-option relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border-2 border-slate-200 bg-white p-3 text-left transition hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-45';

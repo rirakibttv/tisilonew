@@ -36,12 +36,12 @@
                     <input id="campaign-product" type="hidden" name="product_id" value="{{ $selectedProduct['id'] }}">
                 @endif
 
-                <div class="mt-4 grid grid-cols-[minmax(0,1fr)_104px_112px] border border-slate-200 text-sm font-bold text-slate-700">
+                <div class="mt-4 grid grid-cols-[minmax(0,1fr)_88px_112px] border border-slate-200 text-sm font-bold text-slate-700">
                     <div class="border-r border-slate-200 px-3 py-2">{{ __('Product') }}</div>
                     <div class="border-r border-slate-200 px-3 py-2 text-center">{{ __('Quantity') }}</div>
                     <div class="px-3 py-2 text-right">{{ __('Price') }}</div>
                 </div>
-                <div class="grid min-h-28 grid-cols-[minmax(0,1fr)_104px_112px] items-center bg-slate-50 text-sm">
+                <div class="grid min-h-28 grid-cols-[minmax(0,1fr)_88px_112px] items-center bg-slate-50 text-sm">
                     <div class="flex min-w-0 items-center gap-2 border-r border-white px-3 py-3">
                         <img data-campaign-image src="{{ $selectedProduct['image'] ?: '' }}" alt="{{ $selectedProduct['name'] }}" @class(['size-16 shrink-0 object-cover', 'hidden' => ! $selectedProduct['image']])>
                         <div class="min-w-0">
@@ -50,9 +50,9 @@
                         </div>
                     </div>
                     <div class="flex items-center justify-center border-r border-white px-1">
-                        <button type="button" data-quantity-step="-1" class="grid size-8 place-items-center border border-slate-200 bg-white text-base font-black" aria-label="{{ __('Decrease quantity') }}">−</button>
-                        <input id="campaign-quantity" name="quantity" type="number" min="1" max="99" value="{{ $initialSelection['quantity'] }}" required class="h-8 w-8 border-y border-slate-200 bg-white text-center font-bold">
-                        <button type="button" data-quantity-step="1" class="grid size-8 place-items-center border border-slate-200 bg-white text-base font-black" aria-label="{{ __('Increase quantity') }}">+</button>
+                        <button type="button" data-quantity-step="-1" class="grid size-7 place-items-center border border-slate-200 bg-white text-base font-black" aria-label="{{ __('Decrease quantity') }}">−</button>
+                        <input id="campaign-quantity" name="quantity" type="number" min="1" max="99" value="{{ $initialSelection['quantity'] }}" required class="h-7 w-6 border-y border-slate-200 bg-white text-center font-bold">
+                        <button type="button" data-quantity-step="1" class="grid size-7 place-items-center border border-slate-200 bg-white text-base font-black" aria-label="{{ __('Increase quantity') }}">+</button>
                     </div>
                     <div data-unit-price class="px-3 text-right font-bold">৳{{ number_format($initialSubtotal / $initialSelection['quantity'], 2) }}</div>
                 </div>
