@@ -51,6 +51,8 @@
         .campaign-green-bg { background-color: var(--campaign-green); }
         .campaign-green-text { color: var(--campaign-green); }
         .campaign-green-border { border-color: var(--campaign-green); }
+        header[data-landing-header] { margin-bottom: 10px; }
+        main[data-landing-sections] > section:first-child { padding-top: 0 !important; }
         main[data-landing-sections] > section { padding-block: 10px !important; }
         main[data-landing-sections] > section + section { margin-top: 10px !important; }
         .campaign-variation-option[aria-pressed="true"] { border-color: var(--campaign-green); box-shadow: 0 0 0 3px rgb(7 133 47 / 16%); }
@@ -69,7 +71,7 @@
         <div class="bg-amber-400 px-4 py-2 text-center text-xs font-black text-slate-950">{{ __('PREVIEW MODE — This page has not been published as a public campaign yet.') }}</div>
     @endif
 
-    <header class="bg-gradient-to-r from-[#053b19] via-[#079433] to-[#053b19] text-white shadow-md">
+    <header data-landing-header class="bg-gradient-to-r from-[#053b19] via-[#079433] to-[#053b19] text-white shadow-md">
         <div class="storefront-shell grid items-center gap-4 py-[10px] md:grid-cols-[180px_minmax(0,1fr)_auto]">
             <a href="{{ route('store.home') }}" class="justify-self-center md:justify-self-start" aria-label="{{ __('Tisilo homepage') }}">
                 @if($logoUrl)
