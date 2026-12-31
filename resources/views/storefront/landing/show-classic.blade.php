@@ -51,6 +51,7 @@
         .campaign-green-bg { background-color: var(--campaign-green); }
         .campaign-green-text { color: var(--campaign-green); }
         .campaign-green-border { border-color: var(--campaign-green); }
+        main[data-landing-sections] > section + section { margin-top: 10px !important; }
         .campaign-variation-option[aria-pressed="true"] { border-color: var(--campaign-green); box-shadow: 0 0 0 3px rgb(7 133 47 / 16%); }
         .campaign-variation-option[aria-pressed="true"] .campaign-variation-check { display: grid; background-color: var(--campaign-green); }
         .campaign-copy > * + * { margin-top: .85rem; }
@@ -88,7 +89,7 @@
         </div>
     </header>
 
-    <main>
+    <main data-landing-sections>
         <section class="storefront-shell grid items-stretch gap-4 py-6 lg:grid-cols-2">
             <div class="overflow-hidden bg-slate-100 shadow-sm">
                 @if($heroUrl)
