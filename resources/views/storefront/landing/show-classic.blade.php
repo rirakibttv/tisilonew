@@ -16,6 +16,10 @@
         $ogUrl = $ogPath ? asset('storage/'.ltrim($ogPath, '/')) : null;
         $logoPath = $generalSettings['white_logo'] ?? $generalSettings['dark_logo'] ?? null;
         $logoUrl = $logoPath ? asset('storage/'.ltrim($logoPath, '/')) : null;
+        $faviconPath = $generalSettings['favicon'] ?? null;
+        $faviconUrl = filled($faviconPath)
+            ? asset('storage/'.ltrim($faviconPath, '/')).'?v='.substr(sha1($faviconPath), 0, 12)
+            : null;
         $phone = $contactSettings['phone'] ?? $contactSettings['hotline'] ?? '01794313455';
         $whatsapp = $contactSettings['whatsapp'] ?? $phone;
         $whatsappUrl = 'https://wa.me/88'.ltrim(preg_replace('/[^0-9]/', '', $whatsapp), '88');
@@ -32,6 +36,13 @@
     @endphp
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @if($faviconUrl)
+        <link rel="icon" type="image/png" href="{{ $faviconUrl }}">
+        <link rel="shortcut icon" type="image/png" href="{{ $faviconUrl }}">
+        <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
+    @else
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    @endif
     <meta name="description" content="{{ $description }}">
     <meta name="robots" content="{{ $preview ? 'noindex,nofollow' : 'index,follow' }}">
     <link rel="canonical" href="{{ route('store.landing.show', $landingPage) }}">
