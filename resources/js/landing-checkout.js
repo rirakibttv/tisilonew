@@ -251,7 +251,12 @@ if (campaignForm && campaignData) {
         syncVariationOptions();
         queueQuote();
     });
-    quantity.addEventListener('input', queueQuote);
+    quantity.addEventListener('input', () => {
+        const digits = quantity.value.replace(/\D/g, '');
+        const max = Math.max(1, Number(quantity.max) || 99);
+        quantity.value = digits ? String(Math.min(max, Number(digits))) : '';
+        queueQuote();
+    });
     districtSearch?.addEventListener('focus', () => {
         renderDistrictOptions(districtSearch.value);
         districtOptions?.classList.remove('hidden');

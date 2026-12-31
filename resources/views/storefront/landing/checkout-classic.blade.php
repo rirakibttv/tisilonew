@@ -51,7 +51,7 @@
                     </div>
                     <div class="flex flex-col items-center justify-center gap-0.5 border-r border-white py-2">
                         <button type="button" data-quantity-step="1" class="grid size-7 place-items-center border border-slate-200 bg-white text-base font-black" aria-label="{{ __('Increase quantity') }}">+</button>
-                        <input id="campaign-quantity" name="quantity" type="number" min="1" max="99" value="{{ $initialSelection['quantity'] }}" required class="h-7 w-7 border-x border-slate-200 bg-white text-center font-bold" style="appearance:none;-moz-appearance:textfield">
+                        <input id="campaign-quantity" name="quantity" type="text" inputmode="numeric" pattern="[0-9]*" value="{{ $initialSelection['quantity'] }}" required class="h-7 w-7 border-x border-slate-200 bg-white text-center font-bold">
                         <button type="button" data-quantity-step="-1" class="grid size-7 place-items-center border border-slate-200 bg-white text-base font-black" aria-label="{{ __('Decrease quantity') }}">−</button>
                     </div>
                     <div data-unit-price class="px-3 text-right font-bold">৳{{ number_format($initialSubtotal / $initialSelection['quantity'], 2) }}</div>
