@@ -71,7 +71,7 @@
     @endif
 
     <header class="bg-gradient-to-r from-[#053b19] via-[#079433] to-[#053b19] text-white shadow-md">
-        <div class="storefront-shell grid items-center gap-4 md:grid-cols-[180px_minmax(0,1fr)_auto]" style="padding-top: 10px; padding-bottom: 0;">
+        <div class="storefront-shell grid items-center gap-4 md:grid-cols-[180px_minmax(0,1fr)_auto]" style="padding-top: 10px; padding-bottom: 10px;">
             <a href="{{ route('store.home') }}" class="justify-self-center md:justify-self-start" aria-label="{{ __('Tisilo homepage') }}">
                 @if($logoUrl)
                     <img src="{{ $logoUrl }}" alt="{{ $generalSettings['site_title'] ?? 'Tisilo' }}" class="h-10 w-auto object-contain">
@@ -89,7 +89,6 @@
                 @endforeach
             </div>
         </div>
-        <div aria-hidden="true" style="display: block; height: 10px; min-height: 10px; background-color: #fff;"></div>
     </header>
 
     <main data-landing-sections>
