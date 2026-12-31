@@ -90,7 +90,7 @@
             </div>
         </div>
     </header>
-    <div aria-hidden="true" class="h-[10px] bg-white"></div>
+    <div aria-hidden="true" style="display: block; height: 10px; min-height: 10px; background-color: #fff;"></div>
 
     <main data-landing-sections>
         <section class="storefront-shell grid items-stretch gap-4 py-6 lg:grid-cols-2">
