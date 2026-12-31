@@ -306,17 +306,19 @@
             <button type="button" id="product-tab-qa" role="tab" aria-controls="product-panel-qa" aria-selected="false" tabindex="-1" data-product-tab="qa" class="rounded-xl px-4 py-3 text-sm font-black text-slate-600 transition hover:bg-orange-50 hover:text-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">{{ __('Q&A') }}</button>
         </div>
 
-        <section id="product-panel-description" role="tabpanel" aria-labelledby="product-tab-description" data-product-panel="description" style="margin-top: 10px" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-            <h2 class="text-2xl font-black text-slate-950">{{ __('Description') }}</h2>
-            <div class="prose prose-slate mt-4 max-w-none text-sm leading-7 text-slate-600">
-                @if (filled($descriptionForDisplay))
-                    {!! $descriptionForDisplay !!}
-                @else
-                    <p>{{ __('Product details will be added soon.') }}</p>
-                @endif
-            </div>
+        <div id="product-panel-description" role="tabpanel" aria-labelledby="product-tab-description" data-product-panel="description" style="margin-top: 10px">
+            <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+                <h2 class="text-2xl font-black text-slate-950">{{ __('Description') }}</h2>
+                <div class="prose prose-slate mt-4 max-w-none text-sm leading-7 text-slate-600">
+                    @if (filled($descriptionForDisplay))
+                        {!! $descriptionForDisplay !!}
+                    @else
+                        <p>{{ __('Product details will be added soon.') }}</p>
+                    @endif
+                </div>
+            </section>
 
-            <div style="margin-top: 10px" class="rounded-2xl border border-slate-200 p-4 sm:p-5" aria-label="{{ __('Customer reviews preview') }}">
+            <section style="margin-top: 10px" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-label="{{ __('Customer reviews preview') }}">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                     <div>
                         <p class="text-xs font-black uppercase tracking-[.18em] text-orange-500">{{ __('Verified Customer Feedback') }}</p>
@@ -339,8 +341,8 @@
                     <p class="pt-4 text-sm text-slate-500">{{ __('No published reviews yet') }}</p>
                 @endforelse
                 <button type="button" data-product-tab-link="reviews" class="mt-4 inline-flex text-sm font-black text-orange-600 hover:text-orange-700">{{ __('View all reviews') }} →</button>
-            </div>
-        </section>
+            </section>
+        </div>
 
         <section id="product-panel-specifications" role="tabpanel" aria-labelledby="product-tab-specifications" data-product-panel="specifications" hidden style="margin-top: 10px" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
             <h2 class="text-2xl font-black text-slate-950">{{ __('Specification') }}</h2>
