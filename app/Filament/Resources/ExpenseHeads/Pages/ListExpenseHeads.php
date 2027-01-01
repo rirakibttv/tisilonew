@@ -12,6 +12,6 @@ class ListExpenseHeads extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label('Add Expense Head')];
+        return [CreateAction::make()->label('Add Main Expense Head')];
     }
 }
