@@ -10,6 +10,11 @@ class EditLandingPage extends EditRecord
 {
     protected static string $resource = LandingPageResource::class;
 
+    protected function getFormActions(): array
+    {
+        return [];
+    }
+
     protected function getHeaderActions(): array
     {
         return [DeleteAction::make()];
