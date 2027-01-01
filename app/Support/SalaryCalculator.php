@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\AccountingEmployee;
+use App\Models\AccountingBonus;
 use App\Models\AccountingSalary;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +39,11 @@ class SalaryCalculator
             $gross = (float) ($employee->basic_salary ?? 0);
             $dailyRate = $daysInMonth > 0 ? $gross / $daysInMonth : 0;
             $deductions = min($gross, round($dailyRate * ($absent + ($halfDays * 0.5)), 2));
+            $bonuses = (float) AccountingBonus::query()
+                ->where('employee_id', $employee->id)
+                ->whereDate('applicable_month', $salaryMonth->toDateString())
+                ->where('status', 'awarded')
+                ->sum('amount');
 
             return AccountingSalary::query()->updateOrCreate(
                 ['employee_id' => $employee->id, 'salary_month' => $salaryMonth->toDateString()],
@@ -49,8 +55,8 @@ class SalaryCalculator
                     'holiday_days' => $holidays,
                     'gross_salary' => $gross,
                     'deductions' => $deductions,
-                    'bonuses' => 0,
-                    'net_payable' => max(0, round($gross - $deductions, 2)),
+                    'bonuses' => $bonuses,
+                    'net_payable' => max(0, round($gross - $deductions + $bonuses, 2)),
                     'status' => 'calculated',
                     'calculated_by' => auth()->id(),
                 ],

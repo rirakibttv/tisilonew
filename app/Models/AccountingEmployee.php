@@ -43,6 +43,11 @@ class AccountingEmployee extends Model
         return $this->hasMany(AccountingSalary::class, 'employee_id');
     }
 
+    public function bonuses(): HasMany
+    {
+        return $this->hasMany(AccountingBonus::class, 'employee_id');
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

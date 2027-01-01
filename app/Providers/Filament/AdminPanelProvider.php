@@ -28,6 +28,8 @@ use App\Filament\Resources\Leaves\LeaveResource;
 use App\Filament\Resources\Leaves\Pages\ListLeaves;
 use App\Filament\Resources\Salaries\SalaryResource;
 use App\Filament\Resources\Salaries\Pages\ListSalaries;
+use App\Filament\Resources\Bonuses\BonusResource;
+use App\Filament\Resources\Bonuses\Pages\ListBonuses;
 use App\Filament\Resources\Departments\DepartmentResource;
 use App\Filament\Resources\Departments\Pages\ListDepartments;
 use App\Filament\Resources\FlashSaleResource;
@@ -374,7 +376,7 @@ class AdminPanelProvider extends PanelProvider
                 ->key('crm-hr-departments')
                 ->group(AdminNavigationGroup::CrmHr)
                 ->icon(Heroicon::OutlinedBuildingOffice2)
-                ->sort(4)
+                ->sort(5)
                 ->visible(fn (): bool => DepartmentResource::canViewAny())
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.departments.*'))
                 ->url(fn (): string => ListDepartments::getUrl()),
@@ -405,6 +407,15 @@ class AdminPanelProvider extends PanelProvider
                 ->visible(fn (): bool => SalaryResource::canViewAny())
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.salaries.*'))
                 ->url(fn (): string => ListSalaries::getUrl()),
+
+            NavigationItem::make('Bonuses')
+                ->key('crm-hr-bonuses')
+                ->group(AdminNavigationGroup::CrmHr)
+                ->icon(Heroicon::OutlinedGift)
+                ->sort(4)
+                ->visible(fn (): bool => BonusResource::canViewAny())
+                ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.bonuses.*'))
+                ->url(fn (): string => ListBonuses::getUrl()),
         ];
     }
 

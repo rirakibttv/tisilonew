@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Salaries;
 use App\Enums\AdminNavigationGroup;
 use App\Filament\Resources\Salaries\Pages\ListSalaries;
 use App\Models\AccountingSalary;
+use App\Models\AccountingBonus;
 use App\Models\FundAccount;
 use App\Models\FundTransaction;
 use BackedEnum;
@@ -67,6 +68,7 @@ class SalaryResource extends Resource
                     ->badge()->color('gray'),
                 TextColumn::make('gross_salary')->label('Gross Salary')->money('BDT'),
                 TextColumn::make('deductions')->label('Deductions')->money('BDT')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('bonuses')->label('Bonuses')->money('BDT')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('net_payable')->label('Net Payable')->money('BDT')->weight('bold'),
                 TextColumn::make('status')->badge()->formatStateUsing(fn (string $state): string => str($state)->headline()->toString())
                     ->color(fn (string $state): string => $state === 'paid' ? 'success' : 'info'),
@@ -93,6 +95,7 @@ class SalaryResource extends Resource
                         TextInput::make('attendance')->label('Attendance Summary')->disabled(),
                         TextInput::make('gross_salary')->label('Gross Salary')->prefix('৳')->disabled(),
                         TextInput::make('deductions')->label('Deductions')->prefix('৳')->disabled(),
+                        TextInput::make('bonuses')->label('Bonuses')->prefix('৳')->disabled(),
                         TextInput::make('net_payable')->label('Net Payable')->prefix('৳')->disabled(),
                         TextInput::make('status')->disabled(),
                     ])
@@ -102,6 +105,7 @@ class SalaryResource extends Resource
                         'attendance' => "Working: {$record->working_days}, Present: {$record->present_days}, Half day: {$record->half_days}, Absent: {$record->absent_days}, Holiday: {$record->holiday_days}",
                         'gross_salary' => $record->gross_salary,
                         'deductions' => $record->deductions,
+                        'bonuses' => $record->bonuses,
                         'net_payable' => $record->net_payable,
                         'status' => str($record->status)->headline()->toString(),
                     ]),
@@ -138,6 +142,11 @@ class SalaryResource extends Resource
                                 'description' => 'Salary payment for '.$salary->salary_month->format('F Y'),
                             ]);
                             $salary->update(['status' => 'paid', 'paid_by' => auth()->id(), 'paid_at' => now()]);
+                            AccountingBonus::query()
+                                ->where('employee_id', $salary->employee_id)
+                                ->whereDate('applicable_month', $salary->salary_month->toDateString())
+                                ->where('status', 'awarded')
+                                ->update(['status' => 'paid', 'paid_by' => auth()->id(), 'paid_at' => now()]);
                         });
                         Notification::make()->title('Salary paid successfully')->success()->send();
                     }),
