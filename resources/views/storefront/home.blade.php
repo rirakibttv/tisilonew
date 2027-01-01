@@ -16,9 +16,9 @@
             <div id="categories" class="relative z-30 hidden lg:block">
                 <div class="overflow-visible rounded-b-2xl border-x border-b border-slate-200 bg-white shadow-sm">
                     <ul class="relative divide-y divide-slate-100 text-sm font-semibold text-slate-700">
-                        @forelse($categories->take(11) as $category)
+                        @forelse($categories as $category)
                             <li class="group/cat relative">
-                                <a href="{{ $category->permalink }}" class="flex min-h-[45px] items-center justify-between px-4 py-2 transition hover:bg-purple-50 hover:text-purple-700">
+                                <a href="{{ $category->permalink }}" style="min-height: 41px; padding-top: 6px; padding-bottom: 6px;" class="flex items-center justify-between px-4 transition hover:bg-purple-50 hover:text-purple-700">
                                     <div class="flex items-center gap-3 min-w-0">
                                         @if($category->image)
                                             <span class="grid size-7 shrink-0 place-items-center overflow-hidden rounded-md p-0">
