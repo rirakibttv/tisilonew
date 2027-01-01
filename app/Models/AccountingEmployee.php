@@ -28,6 +28,11 @@ class AccountingEmployee extends Model
             ->where('direction', 'out');
     }
 
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(AccountingAttendance::class, 'employee_id');
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

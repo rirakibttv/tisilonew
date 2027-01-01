@@ -22,6 +22,8 @@ use App\Filament\Resources\ExpenseHeads\ExpenseHeadResource;
 use App\Filament\Resources\ExpenseHeads\Pages\ListExpenseHeads;
 use App\Filament\Resources\Employees\EmployeeResource;
 use App\Filament\Resources\Employees\Pages\ListEmployees;
+use App\Filament\Resources\Attendances\AttendanceResource;
+use App\Filament\Resources\Attendances\Pages\ListAttendances;
 use App\Filament\Resources\Departments\DepartmentResource;
 use App\Filament\Resources\Departments\Pages\ListDepartments;
 use App\Filament\Resources\FlashSaleResource;
@@ -368,10 +370,19 @@ class AdminPanelProvider extends PanelProvider
                 ->key('crm-hr-departments')
                 ->group(AdminNavigationGroup::CrmHr)
                 ->icon(Heroicon::OutlinedBuildingOffice2)
-                ->sort(1)
+                ->sort(2)
                 ->visible(fn (): bool => DepartmentResource::canViewAny())
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.departments.*'))
                 ->url(fn (): string => ListDepartments::getUrl()),
+
+            NavigationItem::make('Attendance')
+                ->key('crm-hr-attendance')
+                ->group(AdminNavigationGroup::CrmHr)
+                ->icon(Heroicon::OutlinedClock)
+                ->sort(1)
+                ->visible(fn (): bool => AttendanceResource::canViewAny())
+                ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.attendances.*'))
+                ->url(fn (): string => ListAttendances::getUrl()),
         ];
     }
 
