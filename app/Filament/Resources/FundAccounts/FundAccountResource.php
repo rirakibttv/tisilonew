@@ -56,6 +56,11 @@ class FundAccountResource extends Resource
         return static::canViewAny();
     }
 
+    public static function canDelete(Model $record): bool
+    {
+        return static::canViewAny() && ! $record->is_system;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -81,6 +86,7 @@ class FundAccountResource extends Resource
             TextColumn::make('name')->searchable()->sortable(),
             TextColumn::make('type')->badge()->formatStateUsing(fn (string $state): string => str($state)->replace('_', ' ')->title()->toString()),
             TextColumn::make('account_number')->label('Account / Wallet')->searchable(),
+            TextColumn::make('is_system')->label('Account')->badge()->formatStateUsing(fn (bool $state): string => $state ? 'Default' : 'Custom')->color(fn (bool $state): string => $state ? 'warning' : 'gray'),
             TextColumn::make('opening_balance')->money('BDT')->sortable(),
             TextColumn::make('balance')->label('Current Balance')->state(fn (FundAccount $record): float => $record->balance)->money('BDT'),
             IconColumn::make('is_active')->label('Active')->boolean(),
