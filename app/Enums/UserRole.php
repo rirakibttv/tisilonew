@@ -7,6 +7,7 @@ enum UserRole: string
     case SuperAdmin = 'super_admin';
     case Admin = 'admin';
     case OperationsManager = 'operations_manager';
+    case Employee = 'employee';
     case VendorOwner = 'vendor_owner';
     case VendorStaff = 'vendor_staff';
     case Customer = 'customer';
@@ -17,6 +18,7 @@ enum UserRole: string
             self::SuperAdmin => 'Super Admin',
             self::Admin => 'Admin',
             self::OperationsManager => 'Operations Manager',
+            self::Employee => 'Employee',
             self::VendorOwner => 'Vendor Owner',
             self::VendorStaff => 'Vendor Staff',
             self::Customer => 'Customer',

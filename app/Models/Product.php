@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +13,15 @@ class Product extends Model
 {
     protected static function booted(): void
     {
+        static::creating(function (Product $product): void {
+            $user = auth()->user();
+
+            if ($user?->role === UserRole::Employee) {
+                $product->created_by_user_id ??= $user->getKey();
+                $product->created_by_employee_id ??= $user->employee?->getKey();
+            }
+        });
+
         static::saving(function (Product $product): void {
             if ($product->manage_stock) {
                 $product->stock_status = (int) $product->stock_quantity > 0 ? 'in_stock' : 'out_of_stock';
@@ -53,6 +63,8 @@ class Product extends Model
         'meta_description',
         'meta_keywords',
         'submitted_by_vendor_id',
+        'created_by_user_id',
+        'created_by_employee_id',
     ];
 
     protected function casts(): array
@@ -127,6 +139,16 @@ class Product extends Model
     public function submittedByVendor(): BelongsTo
     {
         return $this->belongsTo(Vendor::class, 'submitted_by_vendor_id');
+    }
+
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by_user_id');
+    }
+
+    public function createdByEmployee(): BelongsTo
+    {
+        return $this->belongsTo(AccountingEmployee::class, 'created_by_employee_id');
     }
 
     public function orderItems(): HasMany

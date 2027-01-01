@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Users\Schemas;
 
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Models\User;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -19,17 +20,20 @@ class UserForm
                 ->schema([
                     TextInput::make('name')
                         ->required()
-                        ->maxLength(255),
+                        ->maxLength(255)
+                        ->disabled(fn (?User $record): bool => $record?->role === UserRole::Employee),
 
                     TextInput::make('email')
                         ->email()
                         ->required()
                         ->maxLength(255)
+                        ->disabled(fn (?User $record): bool => $record?->role === UserRole::Employee)
                         ->unique(ignoreRecord: true),
 
                     TextInput::make('phone')
                         ->tel()
                         ->maxLength(32)
+                        ->disabled(fn (?User $record): bool => $record?->role === UserRole::Employee)
                         ->unique(ignoreRecord: true),
 
                     TextInput::make('password')
@@ -40,8 +44,14 @@ class UserForm
                         ->dehydrated(fn ($state): bool => filled($state)),
 
                     Select::make('role')
-                        ->options(collect(UserRole::options())->except([UserRole::Customer->value])->all())
+                        ->options(fn (?User $record): array => collect(UserRole::options())
+                            ->except(array_filter([
+                                UserRole::Customer->value,
+                                $record?->role === UserRole::Employee ? null : UserRole::Employee->value,
+                            ]))
+                            ->all())
                         ->default(UserRole::OperationsManager->value)
+                        ->disabled(fn (?User $record): bool => $record?->role === UserRole::Employee)
                         ->required(),
 
                     Select::make('rbac_role_id')
@@ -49,6 +59,7 @@ class UserForm
                         ->relationship('accessRole', 'name', modifyQueryUsing: fn ($query) => $query->where('status', true))
                         ->searchable()
                         ->preload()
+                        ->visible(fn (?User $record): bool => $record?->role !== UserRole::Employee)
                         ->helperText('Optional granular permission role. The account type above still controls panel login.'),
 
                     Select::make('status')

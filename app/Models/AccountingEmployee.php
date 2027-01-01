@@ -4,11 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AccountingEmployee extends Model
 {
     protected $fillable = [
-        'name', 'designation', 'phone', 'email', 'address', 'is_active', 'notes',
+        'user_id', 'department_id', 'name', 'designation', 'phone', 'email', 'address', 'is_active', 'notes',
     ];
 
     protected function casts(): array
@@ -20,6 +21,21 @@ class AccountingEmployee extends Model
     {
         return $this->hasMany(FundTransaction::class, 'employee_id')
             ->where('direction', 'out');
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(AccountingDepartment::class, 'department_id');
+    }
+
+    public function uploadedProducts(): HasMany
+    {
+        return $this->hasMany(Product::class, 'created_by_employee_id');
     }
 
     public function getTotalSalaryPaidAttribute(): float

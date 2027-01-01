@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\AccountingDepartment;
 use Illuminate\Database\Seeder;
 
 class UserAccessControlSeeder extends Seeder
@@ -82,6 +83,45 @@ class UserAccessControlSeeder extends Seeder
                 ->where('role', $slug)
                 ->whereNull('rbac_role_id')
                 ->update(['rbac_role_id' => $role->id]);
+        }
+
+        $employeeDepartments = [
+            'accounts-department' => [
+                'name' => 'Accounts Department',
+                'permissions' => ['dashboard.view', 'accounts.manage'],
+            ],
+            'general-employer' => [
+                'name' => 'General Employer',
+                'permissions' => ['dashboard.view'],
+            ],
+            'call-center-executive' => [
+                'name' => 'Call Center Executive',
+                'permissions' => ['dashboard.view', 'orders.manage', 'complaints.manage', 'fraud.manage'],
+            ],
+            'smm-marketing-executive' => [
+                'name' => 'SMM Marketing Executive',
+                'permissions' => ['dashboard.view', 'marketing.manage', 'ads.manage'],
+            ],
+            'marketing-department' => [
+                'name' => 'Marketing Department',
+                'permissions' => ['dashboard.view', 'products.manage', 'marketing.manage', 'ads.manage', 'offers.manage', 'landing_pages.manage', 'blog.manage', 'coupons.manage'],
+            ],
+        ];
+
+        foreach ($employeeDepartments as $slug => $department) {
+            $role = Role::query()->updateOrCreate(
+                ['slug' => $slug],
+                ['name' => $department['name'], 'description' => 'Default employee access role for '.$department['name'].'.', 'is_system' => true, 'status' => true],
+            );
+
+            $role->permissions()->sync(
+                Permission::query()->whereIn('slug', $department['permissions'])->pluck('id'),
+            );
+
+            AccountingDepartment::query()->updateOrCreate(
+                ['slug' => $slug],
+                ['name' => $department['name'], 'access_role_id' => $role->id, 'is_active' => true],
+            );
         }
     }
 }

@@ -11,6 +11,7 @@ use App\Filament\Pages\ModuleOverview;
 use App\Filament\Pages\OfferSettings;
 use App\Filament\Pages\PosSystem;
 use App\Filament\Pages\SeoOverview;
+use App\Filament\Auth\EmployeeLogin;
 use App\Filament\Resources\Coupons\CouponResource;
 use App\Filament\Resources\Coupons\Pages\CreateCoupon;
 use App\Filament\Resources\Coupons\Pages\ListCoupons;
@@ -21,6 +22,8 @@ use App\Filament\Resources\ExpenseHeads\ExpenseHeadResource;
 use App\Filament\Resources\ExpenseHeads\Pages\ListExpenseHeads;
 use App\Filament\Resources\Employees\EmployeeResource;
 use App\Filament\Resources\Employees\Pages\ListEmployees;
+use App\Filament\Resources\Departments\DepartmentResource;
+use App\Filament\Resources\Departments\Pages\ListDepartments;
 use App\Filament\Resources\FlashSaleResource;
 use App\Filament\Resources\FundAccounts\FundAccountResource;
 use App\Filament\Resources\FundAccounts\Pages\ListFundAccounts;
@@ -76,7 +79,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(EmployeeLogin::class)
             ->passwordReset()
             ->brandName('TISILO ERP')
             ->favicon(fn (): string => SiteBranding::faviconUrl())
@@ -358,6 +361,15 @@ class AdminPanelProvider extends PanelProvider
                 ->visible(fn (): bool => EmployeeResource::canViewAny())
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.employees.*'))
                 ->url(fn (): string => ListEmployees::getUrl()),
+
+            NavigationItem::make('Departments')
+                ->key('crm-hr-departments')
+                ->group(AdminNavigationGroup::CrmHr)
+                ->icon(Heroicon::OutlinedBuildingOffice2)
+                ->sort(1)
+                ->visible(fn (): bool => DepartmentResource::canViewAny())
+                ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.departments.*'))
+                ->url(fn (): string => ListDepartments::getUrl()),
         ];
     }
 

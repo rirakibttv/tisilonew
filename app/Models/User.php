@@ -72,7 +72,12 @@ class User extends Authenticatable implements FilamentUser
         }
 
         return match ($panel->getId()) {
-            'admin' => $this->role->canAccessAdminPanel(),
+            'admin' => $this->role->canAccessAdminPanel()
+                || ($this->role === UserRole::Employee
+                    && $this->employee?->is_active
+                    && $this->employee->department?->is_active
+                    && $this->accessRole?->status === true
+                    && $this->accessRole->permissions()->where('rbac_permissions.status', true)->exists()),
             'seller' => in_array($this->role, [UserRole::VendorOwner, UserRole::VendorStaff], true)
                 && SellerAccess::hasSellerAccess($this),
             default => false,
@@ -82,6 +87,16 @@ class User extends Authenticatable implements FilamentUser
     public function accessRole(): BelongsTo
     {
         return $this->belongsTo(Role::class, 'rbac_role_id');
+    }
+
+    public function employee(): HasOne
+    {
+        return $this->hasOne(AccountingEmployee::class, 'user_id');
+    }
+
+    public function uploadedProducts(): HasMany
+    {
+        return $this->hasMany(Product::class, 'created_by_user_id');
     }
 
     public function hasPermission(string $permission): bool
