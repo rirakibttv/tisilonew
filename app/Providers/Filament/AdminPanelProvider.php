@@ -26,6 +26,8 @@ use App\Filament\Resources\Attendances\AttendanceResource;
 use App\Filament\Resources\Attendances\Pages\ListAttendances;
 use App\Filament\Resources\Leaves\LeaveResource;
 use App\Filament\Resources\Leaves\Pages\ListLeaves;
+use App\Filament\Resources\Salaries\SalaryResource;
+use App\Filament\Resources\Salaries\Pages\ListSalaries;
 use App\Filament\Resources\Departments\DepartmentResource;
 use App\Filament\Resources\Departments\Pages\ListDepartments;
 use App\Filament\Resources\FlashSaleResource;
@@ -372,7 +374,7 @@ class AdminPanelProvider extends PanelProvider
                 ->key('crm-hr-departments')
                 ->group(AdminNavigationGroup::CrmHr)
                 ->icon(Heroicon::OutlinedBuildingOffice2)
-                ->sort(3)
+                ->sort(4)
                 ->visible(fn (): bool => DepartmentResource::canViewAny())
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.departments.*'))
                 ->url(fn (): string => ListDepartments::getUrl()),
@@ -394,6 +396,15 @@ class AdminPanelProvider extends PanelProvider
                 ->visible(fn (): bool => LeaveResource::canViewAny())
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.leaves.*'))
                 ->url(fn (): string => ListLeaves::getUrl()),
+
+            NavigationItem::make('Salaries')
+                ->key('crm-hr-salaries')
+                ->group(AdminNavigationGroup::CrmHr)
+                ->icon(Heroicon::OutlinedBanknotes)
+                ->sort(3)
+                ->visible(fn (): bool => SalaryResource::canViewAny())
+                ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.salaries.*'))
+                ->url(fn (): string => ListSalaries::getUrl()),
         ];
     }
 
@@ -451,7 +462,7 @@ class AdminPanelProvider extends PanelProvider
                 ->key('offer-panel-settings')
                 ->group(AdminNavigationGroup::OfferPanel)
                 ->icon(Heroicon::OutlinedCog6Tooth)
-                ->sort(3)
+                ->sort(4)
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.pages.offer-settings'))
                 ->url(fn (): string => OfferSettings::getUrl()),
         ];
