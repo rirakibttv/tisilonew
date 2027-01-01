@@ -30,10 +30,8 @@ class SendSmsMessage implements ShouldQueue
         $this->logId = ContactMessage::query()->create([
             'full_name' => 'SMS Gateway',
             'mobile' => $number,
-            'subject' => 'Outbound SMS',
+            'subject' => 'Outbound SMS · Queued',
             'message' => $message,
-            'channel' => 'sms',
-            'delivery_status' => 'queued',
         ])->getKey();
     }
 
@@ -46,17 +44,12 @@ class SendSmsMessage implements ShouldQueue
             if ($record) {
                 $skipped = (bool) ($result['skipped'] ?? false);
                 $record->update([
-                    'delivery_status' => $skipped ? 'skipped' : 'sent',
-                    'provider' => $result['provider'] ?? null,
-                    'provider_message_id' => $result['message_id'] ?? null,
-                    'sent_at' => $skipped ? null : now(),
-                    'failure_reason' => $skipped ? 'SMS provider is disabled or not configured.' : null,
+                    'subject' => $skipped ? 'Outbound SMS · Skipped' : 'Outbound SMS · Sent',
                 ]);
             }
         } catch (Throwable $exception) {
             $record?->update([
-                'delivery_status' => 'retrying',
-                'failure_reason' => mb_substr($exception->getMessage(), 0, 2000),
+                'subject' => 'Outbound SMS · Retrying',
             ]);
 
             throw $exception;
@@ -66,8 +59,7 @@ class SendSmsMessage implements ShouldQueue
     public function failed(?Throwable $exception): void
     {
         ContactMessage::query()->whereKey($this->logId)->update([
-            'delivery_status' => 'failed',
-            'failure_reason' => $exception ? mb_substr($exception->getMessage(), 0, 2000) : 'SMS delivery failed.',
+            'subject' => 'Outbound SMS · Failed',
         ]);
     }
 }

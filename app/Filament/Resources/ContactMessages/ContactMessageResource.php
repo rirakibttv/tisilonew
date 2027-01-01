@@ -42,21 +42,22 @@ class ContactMessageResource extends Resource
     {
         return $table->columns([
             TextColumn::make('id')->label('#')->sortable(),
-            TextColumn::make('channel')->label('Type')->badge()
-                ->formatStateUsing(fn (string $state): string => $state === 'sms' ? 'SMS' : 'Contact')
-                ->color(fn (string $state): string => $state === 'sms' ? 'info' : 'gray'),
-            TextColumn::make('full_name')->label('Full Name')->searchable()->sortable(),
+            TextColumn::make('message_type')->label('Type')->badge()
+                ->state(fn (ContactMessage $record): string => $record->full_name === 'SMS Gateway' ? 'SMS' : 'Contact')
+                ->color(fn (string $state): string => $state === 'SMS' ? 'info' : 'gray'),
+            TextColumn::make('full_name')->label('Full Name')->searchable()->sortable()
+                ->formatStateUsing(fn (string $state): string => $state === 'SMS Gateway' ? '—' : $state),
             TextColumn::make('mobile')->label('Mobile')->searchable()->copyable()->placeholder('—'),
             TextColumn::make('email')->searchable()->copyable()->placeholder('—'),
             TextColumn::make('subject')->searchable()->limit(70),
             TextColumn::make('message')->limit(80)->wrap(),
             TextColumn::make('created_at')->label('Date')->dateTime('d M Y, h:i A')->sortable(),
-            TextColumn::make('delivery_status')->label('Status')->badge()
-                ->state(fn (ContactMessage $record): string => $record->channel === 'sms'
-                    ? ucfirst((string) $record->delivery_status)
+            TextColumn::make('read_at')->label('Status')->badge()
+                ->state(fn (ContactMessage $record): string => $record->full_name === 'SMS Gateway'
+                    ? (str($record->subject)->after('Outbound SMS · ')->toString() ?: 'Queued')
                     : ($record->read_at ? 'Read' : 'Unread'))
-                ->color(fn (ContactMessage $record): string => match ($record->channel === 'sms'
-                    ? $record->delivery_status
+                ->color(fn (ContactMessage $record): string => match ($record->full_name === 'SMS Gateway'
+                    ? str($record->subject)->after('Outbound SMS · ')->lower()->toString()
                     : ($record->read_at ? 'read' : 'unread')) {
                     'sent', 'read' => 'success',
                     'queued', 'retrying', 'unread' => 'warning',
@@ -66,7 +67,7 @@ class ContactMessageResource extends Resource
         ])->filters([TernaryFilter::make('read_at')->label('Read Status')->nullable()])
             ->recordActions([
                 Action::make('mark_read')->label('Mark Read')->icon(Heroicon::OutlinedCheckCircle)->color('success')
-                    ->visible(fn (ContactMessage $record): bool => $record->channel !== 'sms' && blank($record->read_at))
+                    ->visible(fn (ContactMessage $record): bool => $record->full_name !== 'SMS Gateway' && blank($record->read_at))
                     ->action(function (ContactMessage $record): void {
                         $record->update(['read_at' => now()]);
                         Notification::make()->title('Message marked as read')->success()->send();
