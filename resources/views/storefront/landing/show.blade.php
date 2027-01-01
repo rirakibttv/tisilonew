@@ -67,9 +67,6 @@
         <section class="overflow-hidden bg-slate-950 text-white">
             <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 md:py-20">
                 <div>
-                    @if($landingPage->hero_badge)
-                        <span class="inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-black uppercase tracking-wider text-orange-300">{{ $landingPage->hero_badge }}</span>
-                    @endif
                     <h1 class="mt-5 text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">{{ $landingPage->headline }}</h1>
                     @if($landingPage->subheadline)<p class="mt-5 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">{{ $landingPage->subheadline }}</p>@endif
 
@@ -81,7 +78,7 @@
                     @endif
 
                     <div class="mt-8 flex flex-wrap items-center gap-4">
-                        <a href="#order-now" class="campaign-bg rounded-2xl px-7 py-4 text-base font-black text-white shadow-xl transition hover:-translate-y-0.5">{{ $landingPage->cta_text }}</a>
+                        <a href="#order-now" class="campaign-bg rounded-2xl px-7 py-4 text-base font-black text-white shadow-xl transition hover:-translate-y-0.5">{{ __('এখনই অর্ডার করুন') }}</a>
                         <span class="text-sm font-bold text-slate-300">✓ {{ __('Cash on Delivery') }} &nbsp; ✓ {{ __('Easy Returns') }}</span>
                     </div>
                 </div>
@@ -136,7 +133,7 @@
         @if(count($landingPage->reviews ?? []))
             <section class="bg-slate-950 py-16 text-white">
                 <div class="mx-auto max-w-6xl px-4 sm:px-6">
-                    <h2 class="text-center text-3xl font-black">{{ $landingPage->trust_title ?: __('Customer Experience') }}</h2>
+                    <h2 class="text-center text-3xl font-black">{{ __('Customer Experience') }}</h2>
                     <div class="mt-9 grid gap-5 md:grid-cols-3">
                         @foreach($landingPage->reviews as $review)
                             <figure class="rounded-3xl border border-white/10 bg-white/5 p-7">
@@ -174,7 +171,7 @@
         <p class="mt-2">{{ __('Secure Order · Cash on Delivery · Nationwide Delivery') }}</p>
     </footer>
 
-    <a href="#order-now" data-campaign-sticky-cta class="campaign-bg fixed inset-x-4 bottom-4 z-40 grid h-14 place-items-center rounded-2xl text-sm font-black text-white shadow-2xl md:hidden">{{ $landingPage->cta_text }}</a>
+    <a href="#order-now" data-campaign-sticky-cta class="campaign-bg fixed inset-x-4 bottom-4 z-40 grid h-14 place-items-center rounded-2xl text-sm font-black text-white shadow-2xl md:hidden">{{ __('এখনই অর্ডার করুন') }}</a>
 
     @include('storefront.partials.visitor-analytics')
     <script>

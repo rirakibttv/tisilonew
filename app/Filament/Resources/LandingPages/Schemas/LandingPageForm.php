@@ -79,9 +79,6 @@ class LandingPageForm
                                     ->maxLength(600)
                                     ->columnSpanFull(),
                                 RichEditor::make('offer_body')->columnSpanFull(),
-                                TextInput::make('trust_title')
-                                    ->placeholder('হাজারো সন্তুষ্ট গ্রাহকের পছন্দ')
-                                    ->maxLength(255),
                                 TextInput::make('video_url')
                                     ->label('YouTube Video URL')
                                     ->url()
@@ -129,9 +126,7 @@ class LandingPageForm
                         Section::make('Hero & Primary CTA')
                             ->columns(2)
                             ->schema([
-                                TextInput::make('hero_badge')->placeholder('আজকের বিশেষ অফার')->maxLength(255),
                                 TextInput::make('headline')->required()->maxLength(255)->columnSpanFull(),
-                                TextInput::make('cta_text')->default('এখনই অর্ডার করুন')->required()->maxLength(80),
                                 DateTimePicker::make('countdown_ends_at')->label('Offer Countdown Ends'),
                             ]),
 

@@ -114,9 +114,6 @@
                 @endif
             </div>
             <div class="flex flex-col justify-center gap-5 py-1">
-                @if(filled($landingPage->hero_badge))
-                    <div class="text-center"><span class="inline-flex rounded-full bg-amber-100 px-4 py-2 text-sm font-black text-green-900">{{ $landingPage->hero_badge }}</span></div>
-                @endif
                 <div class="campaign-green-border grid min-h-28 place-items-center border-2 border-dashed px-6 py-5 text-center">
                     <h1 class="text-2xl font-black leading-tight sm:text-3xl">{{ $landingPage->headline }}</h1>
                 </div>
@@ -124,7 +121,7 @@
                     <p class="max-w-xl whitespace-pre-line text-left text-2xl font-semibold leading-relaxed sm:text-3xl">{{ $landingPage->subheadline ?: $primaryProduct->short_description }}</p>
                 </div>
                 <div class="text-center">
-                    <a href="#order-now" style="background-color: #dc2626;" class="inline-flex min-h-14 items-center justify-center rounded-md border-2 border-amber-500 px-8 py-3 text-lg font-black text-white shadow-lg transition hover:-translate-y-0.5">{{ $landingPage->cta_text ?: __('Click to Order') }} 🛒</a>
+                    <a href="#order-now" style="background-color: #dc2626;" class="inline-flex min-h-14 items-center justify-center rounded-md border-2 border-amber-500 px-8 py-3 text-lg font-black text-white shadow-lg transition hover:-translate-y-0.5">{{ __('Click to Order') }} 🛒</a>
                 </div>
             </div>
         </section>
@@ -152,7 +149,7 @@
                 @if($galleryImages->isNotEmpty())
                     <div class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">@foreach($galleryImages as $image)<img src="{{ $image }}" alt="{{ __(':product image :number', ['product' => $primaryProduct->name, 'number' => $loop->iteration]) }}" loading="lazy" class="aspect-square w-full object-cover">@endforeach</div>
                 @endif
-                <div class="mt-4 text-center"><a href="#order-now" style="background-color: #dc2626;" class="inline-flex rounded-md border-2 border-amber-500 px-7 py-3 text-lg font-black text-white shadow-lg">{{ $landingPage->cta_text ?: __('Click to Order') }} 🛒</a></div>
+                <div class="mt-4 text-center"><a href="#order-now" style="background-color: #dc2626;" class="inline-flex rounded-md border-2 border-amber-500 px-7 py-3 text-lg font-black text-white shadow-lg">{{ __('Click to Order') }} 🛒</a></div>
             </div>
         </section>
 
@@ -163,14 +160,14 @@
         @include('storefront.landing.checkout-classic')
 
         <section class="storefront-shell pb-12">
-            <h2 class="campaign-green-bg px-5 py-3 text-center text-2xl font-black text-white">{{ $landingPage->trust_title ?: __('Customer Reviews') }}</h2>
+            <h2 class="campaign-green-bg px-5 py-3 text-center text-2xl font-black text-white">{{ __('Customer Reviews') }}</h2>
             @if($reviewImages->isNotEmpty())
                 <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">@foreach($reviewImages as $image)<img src="{{ $image }}" alt="{{ __('Customer review screenshot :number', ['number' => $loop->iteration]) }}" loading="lazy" class="max-h-[520px] w-full border border-slate-200 bg-white object-contain">@endforeach</div>
             @endif
             @if(count($landingPage->reviews ?? []))
                 <div class="mt-6 grid gap-4 md:grid-cols-3">@foreach($landingPage->reviews as $review)<figure class="rounded-xl border border-slate-200 p-5"><div class="text-amber-500">{{ str_repeat('★', (int) ($review['rating'] ?? 5)) }}</div><blockquote class="mt-3 text-sm leading-6 text-slate-600">“{{ $review['quote'] ?? '' }}”</blockquote><figcaption class="mt-3 font-black">{{ $review['name'] ?? __('Verified Customer') }}</figcaption></figure>@endforeach</div>
             @endif
-            <div class="mt-6 text-center"><a href="#order-now" style="background-color: #dc2626;" class="inline-flex rounded-md border-2 border-amber-500 px-7 py-3 text-lg font-black text-white shadow-lg">{{ $landingPage->cta_text ?: __('Click to Order') }} 🛒</a></div>
+            <div class="mt-6 text-center"><a href="#order-now" style="background-color: #dc2626;" class="inline-flex rounded-md border-2 border-amber-500 px-7 py-3 text-lg font-black text-white shadow-lg">{{ __('Click to Order') }} 🛒</a></div>
         </section>
 
         @if(count($landingPage->faqs ?? []))
@@ -181,7 +178,7 @@
     </main>
 
     <footer class="campaign-green-bg px-4 py-7 text-center text-sm text-white"><p class="font-black">{{ $generalSettings['site_title'] ?? 'Tisilo' }}</p><p class="mt-1 text-white/80">{{ __('Secure Order · Cash on Delivery · Nationwide Delivery') }}</p></footer>
-    <a href="#order-now" data-campaign-sticky-cta class="campaign-bg fixed inset-x-4 bottom-4 z-40 grid h-14 place-items-center rounded-xl text-sm font-black text-white shadow-2xl md:hidden">{{ $landingPage->cta_text }}</a>
+    <a href="#order-now" data-campaign-sticky-cta style="background-color: #dc2626;" class="fixed inset-x-4 bottom-4 z-40 grid h-14 place-items-center rounded-xl text-sm font-black text-white shadow-2xl md:hidden">{{ __('Click to Order') }}</a>
 
     @include('storefront.partials.visitor-analytics')
     <script>
