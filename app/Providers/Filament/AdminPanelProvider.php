@@ -19,6 +19,8 @@ use App\Filament\Resources\Expenses\ExpenseResource;
 use App\Filament\Resources\Expenses\Pages\ListExpenses;
 use App\Filament\Resources\ExpenseHeads\ExpenseHeadResource;
 use App\Filament\Resources\ExpenseHeads\Pages\ListExpenseHeads;
+use App\Filament\Resources\Employees\EmployeeResource;
+use App\Filament\Resources\Employees\Pages\ListEmployees;
 use App\Filament\Resources\FlashSaleResource;
 use App\Filament\Resources\FundAccounts\FundAccountResource;
 use App\Filament\Resources\FundAccounts\Pages\ListFundAccounts;
@@ -172,6 +174,8 @@ class AdminPanelProvider extends PanelProvider
                 ...$this->couponNavigationItems(),
 
                 ...$this->accountsNavigationItems(),
+
+                ...$this->crmHrNavigationItems(),
 
                 ...$this->landingPageNavigationItems(),
 
@@ -339,6 +343,21 @@ class AdminPanelProvider extends PanelProvider
                 ->visible(fn (): bool => ExpenseHeadResource::canViewAny())
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.expense-heads.*'))
                 ->url(fn (): string => ListExpenseHeads::getUrl()),
+        ];
+    }
+
+    /** @return array<NavigationItem> */
+    private function crmHrNavigationItems(): array
+    {
+        return [
+            NavigationItem::make('Employees')
+                ->key('crm-hr-employees')
+                ->group(AdminNavigationGroup::CrmHr)
+                ->icon(Heroicon::OutlinedUserGroup)
+                ->sort(0)
+                ->visible(fn (): bool => EmployeeResource::canViewAny())
+                ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.employees.*'))
+                ->url(fn (): string => ListEmployees::getUrl()),
         ];
     }
 
