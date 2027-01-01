@@ -47,6 +47,33 @@
                                 </a>
                             @endif
                         </div>
+                        @if(($page['slug'] ?? null) === 'contact-us')
+                            <form action="{{ route('store.contact.message.store') }}" method="POST" class="mt-6 space-y-3 border-t border-purple-100 pt-5">
+                                @csrf
+                                @if(session('contact_message_sent'))
+                                    <p class="rounded-lg bg-emerald-50 p-3 text-sm font-semibold text-emerald-700">{{ session('contact_message_sent') }}</p>
+                                @endif
+                                <label class="block text-xs font-bold text-slate-700">{{ __('Full Name') }}
+                                    <input name="full_name" required maxlength="150" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal" value="{{ old('full_name') }}">
+                                </label>
+                                <label class="block text-xs font-bold text-slate-700">{{ __('Mobile') }}
+                                    <input name="mobile" maxlength="32" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal" value="{{ old('mobile') }}">
+                                </label>
+                                <label class="block text-xs font-bold text-slate-700">{{ __('Email') }}
+                                    <input type="email" name="email" maxlength="255" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal" value="{{ old('email') }}">
+                                </label>
+                                <label class="block text-xs font-bold text-slate-700">{{ __('Subject') }}
+                                    <input name="subject" required maxlength="200" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal" value="{{ old('subject') }}">
+                                </label>
+                                <label class="block text-xs font-bold text-slate-700">{{ __('Message') }}
+                                    <textarea name="message" required maxlength="5000" rows="4" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal">{{ old('message') }}</textarea>
+                                </label>
+                                @if($errors->any())
+                                    <p class="text-xs font-semibold text-rose-700">{{ $errors->first() }}</p>
+                                @endif
+                                <button type="submit" class="w-full rounded-xl bg-purple-700 px-4 py-3 text-sm font-black text-white transition hover:bg-purple-800">{{ __('Send Message') }}</button>
+                            </form>
+                        @endif
                         <a href="{{ route('store.shop.index') }}" class="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-purple-700 px-4 py-3 text-sm font-black text-white transition hover:bg-purple-800">{{ __('Shop Now') }}</a>
                     </aside>
                 </div>

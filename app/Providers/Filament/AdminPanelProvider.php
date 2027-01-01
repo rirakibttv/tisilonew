@@ -30,6 +30,10 @@ use App\Filament\Resources\Salaries\SalaryResource;
 use App\Filament\Resources\Salaries\Pages\ListSalaries;
 use App\Filament\Resources\Bonuses\BonusResource;
 use App\Filament\Resources\Bonuses\Pages\ListBonuses;
+use App\Filament\Resources\ContactMessages\ContactMessageResource;
+use App\Filament\Resources\ContactMessages\Pages\ListContactMessages;
+use App\Filament\Resources\NewsletterSubscribers\NewsletterSubscriberResource;
+use App\Filament\Resources\NewsletterSubscribers\Pages\ListNewsletterSubscribers;
 use App\Filament\Resources\Departments\DepartmentResource;
 use App\Filament\Resources\Departments\Pages\ListDepartments;
 use App\Filament\Resources\FlashSaleResource;
@@ -158,6 +162,7 @@ class AdminPanelProvider extends PanelProvider
                             AdminNavigationGroup::User,
                             AdminNavigationGroup::Pages,
                             AdminNavigationGroup::GeneralSettings,
+                            AdminNavigationGroup::Marketing,
                         ], true),
                     )),
                 ),
@@ -189,6 +194,8 @@ class AdminPanelProvider extends PanelProvider
                 ...$this->blogNavigationItems(),
 
                 ...$this->crmHrNavigationItems(),
+
+                ...$this->marketingNavigationItems(),
 
                 ...$this->landingPageNavigationItems(),
 
@@ -416,6 +423,30 @@ class AdminPanelProvider extends PanelProvider
                 ->visible(fn (): bool => BonusResource::canViewAny())
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.bonuses.*'))
                 ->url(fn (): string => ListBonuses::getUrl()),
+        ];
+    }
+
+    /** @return array<NavigationItem> */
+    private function marketingNavigationItems(): array
+    {
+        return [
+            NavigationItem::make('Messages')
+                ->key('marketing-messages')
+                ->group(AdminNavigationGroup::Marketing)
+                ->icon(Heroicon::OutlinedChatBubbleLeftRight)
+                ->sort(0)
+                ->visible(fn (): bool => ContactMessageResource::canViewAny())
+                ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.contact-messages.*'))
+                ->url(fn (): string => ListContactMessages::getUrl()),
+
+            NavigationItem::make('Newsletter Subscribers')
+                ->key('marketing-newsletter-subscribers')
+                ->group(AdminNavigationGroup::Marketing)
+                ->icon(Heroicon::OutlinedEnvelope)
+                ->sort(1)
+                ->visible(fn (): bool => NewsletterSubscriberResource::canViewAny())
+                ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.newsletter-subscribers.*'))
+                ->url(fn (): string => ListNewsletterSubscribers::getUrl()),
         ];
     }
 

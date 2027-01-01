@@ -97,8 +97,9 @@
                 <p class="mt-4 text-sm leading-relaxed text-slate-400">
                     {{ __('Subscribe for offers and updates.') }}
                 </p>
-                <form data-newsletter-form data-success-message="{{ __('Thank you! Your subscription is complete.') }}" class="mt-4 flex items-center">
-                    <input type="email" required placeholder="{{ __('Enter your email...') }}" class="h-10 w-full rounded-l-xl border border-slate-800 bg-slate-900 px-3.5 text-sm text-white outline-none focus:border-purple-600">
+                <form data-newsletter-form action="{{ route('store.newsletter.subscribe') }}" method="POST" data-success-message="{{ __('Thank you! Your subscription is complete.') }}" class="mt-4 flex items-center">
+                    @csrf
+                    <input type="email" name="email" required placeholder="{{ __('Enter your email...') }}" class="h-10 w-full rounded-l-xl border border-slate-800 bg-slate-900 px-3.5 text-sm text-white outline-none focus:border-purple-600">
                     <button type="submit" class="h-10 rounded-r-xl bg-purple-700 px-4 text-sm font-bold text-white transition hover:bg-purple-800">
                         {{ __('Join') }}
                     </button>
@@ -170,9 +171,25 @@
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         document.querySelectorAll('[data-newsletter-form]').forEach(form => {
-            form.addEventListener('submit', event => {
+            form.addEventListener('submit', async event => {
                 event.preventDefault();
-                window.alert(form.dataset.successMessage);
+                const button = form.querySelector('button[type="submit"]');
+                if (button) button.disabled = true;
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        body: new FormData(form),
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    });
+                    const payload = await response.json();
+                    if (!response.ok) throw new Error(payload.message || 'Please check the email address and try again.');
+                    window.alert(payload.message || form.dataset.successMessage);
+                    form.reset();
+                } catch (error) {
+                    window.alert(error.message || 'Subscription could not be saved. Please try again.');
+                } finally {
+                    if (button) button.disabled = false;
+                }
             });
         });
 
