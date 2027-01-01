@@ -17,6 +17,8 @@ use App\Filament\Resources\Coupons\Pages\ListCoupons;
 use App\Filament\Resources\Customers\Pages\ListCustomers;
 use App\Filament\Resources\Expenses\ExpenseResource;
 use App\Filament\Resources\Expenses\Pages\ListExpenses;
+use App\Filament\Resources\ExpenseHeads\ExpenseHeadResource;
+use App\Filament\Resources\ExpenseHeads\Pages\ListExpenseHeads;
 use App\Filament\Resources\FlashSaleResource;
 use App\Filament\Resources\FundAccounts\FundAccountResource;
 use App\Filament\Resources\FundAccounts\Pages\ListFundAccounts;
@@ -317,6 +319,15 @@ class AdminPanelProvider extends PanelProvider
                 ->visible(fn (): bool => ExpenseResource::canViewAny())
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.expenses.*'))
                 ->url(fn (): string => ListExpenses::getUrl()),
+
+            NavigationItem::make('General Information')
+                ->key('accounts-general-information')
+                ->group(AdminNavigationGroup::Accounts)
+                ->icon(Heroicon::OutlinedRectangleStack)
+                ->sort(4)
+                ->visible(fn (): bool => ExpenseHeadResource::canViewAny())
+                ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.expense-heads.*'))
+                ->url(fn (): string => ListExpenseHeads::getUrl()),
         ];
     }
 

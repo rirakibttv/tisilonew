@@ -13,7 +13,7 @@ class AccountingExpense extends Model
     protected $table = 'accounting_expenses';
 
     protected $fillable = [
-        'expense_number', 'category', 'payee', 'expense_date', 'amount', 'fund_account_id',
+        'expense_number', 'category', 'expense_category_id', 'payee', 'expense_date', 'amount', 'fund_account_id',
         'reference_number', 'description', 'created_by',
     ];
 
@@ -35,6 +35,13 @@ class AccountingExpense extends Model
                     'amount' => 'Expense amount must be greater than zero.',
                 ]);
             }
+
+            if ($expense->expense_category_id) {
+                $category = AccountingExpenseCategory::query()->with('parent')->find($expense->expense_category_id);
+                if ($category) {
+                    $expense->category = $category->full_name;
+                }
+            }
         });
 
         static::saved(fn (self $expense) => $expense->syncExpenseTransaction());
@@ -44,6 +51,11 @@ class AccountingExpense extends Model
     public function fundAccount(): BelongsTo
     {
         return $this->belongsTo(FundAccount::class);
+    }
+
+    public function expenseCategory(): BelongsTo
+    {
+        return $this->belongsTo(AccountingExpenseCategory::class, 'expense_category_id');
     }
 
     public function expenseTransaction(): MorphOne

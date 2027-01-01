@@ -7,6 +7,7 @@ use App\Filament\Resources\Expenses\Pages\CreateExpense;
 use App\Filament\Resources\Expenses\Pages\EditExpense;
 use App\Filament\Resources\Expenses\Pages\ListExpenses;
 use App\Models\AccountingExpense;
+use App\Models\AccountingExpenseCategory;
 use App\Models\FundAccount;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -64,7 +65,20 @@ class ExpenseResource extends Resource
     {
         return $schema->components([
             Section::make('Expense Details')->columns(2)->schema([
-                TextInput::make('category')->label('Expense Category')->required()->maxLength(120)->placeholder('Rent, utilities, marketing...'),
+                Select::make('expense_category_id')
+                    ->label('Expense Category')
+                    ->options(fn (): array => AccountingExpenseCategory::query()
+                        ->with('parent')
+                        ->where('is_active', true)
+                        ->where(fn ($query) => $query->whereNull('parent_id')->orWhereHas('parent', fn ($parent) => $parent->where('is_active', true)))
+                        ->orderBy('parent_id')->orderBy('sort_order')->orderBy('name')
+                        ->get()
+                        ->mapWithKeys(fn (AccountingExpenseCategory $category): array => [
+                            $category->id => $category->parent ? $category->parent->name.' › '.$category->name : $category->name,
+                        ])->all())
+                    ->searchable()
+                    ->preload()
+                    ->required(),
                 DatePicker::make('expense_date')->required()->default(now()),
                 TextInput::make('payee')->label('Paid To')->maxLength(255),
                 TextInput::make('amount')->numeric()->minValue(0.01)->required()->prefix('৳'),
