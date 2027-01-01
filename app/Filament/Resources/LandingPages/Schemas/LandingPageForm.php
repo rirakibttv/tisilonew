@@ -81,17 +81,6 @@ class LandingPageForm
                                 RichEditor::make('offer_body')->columnSpanFull(),
                             ]),
 
-                        Section::make('Frequently Asked Questions')
-                            ->schema([
-                                Repeater::make('faqs')
-                                    ->schema([
-                                        TextInput::make('question')->required()->maxLength(255),
-                                        Textarea::make('answer')->required()->rows(3)->maxLength(800),
-                                    ])
-                                    ->defaultItems(0)
-                                    ->reorderable()
-                                    ->collapsible(),
-                            ]),
                     ])->columnSpan(1),
 
                     Group::make([
@@ -178,6 +167,18 @@ class LandingPageForm
                                         Textarea::make('quote')->required()->rows(3)->maxLength(500)->columnSpanFull(),
                                     ])
                                     ->columns(2)
+                                    ->defaultItems(0)
+                                    ->reorderable()
+                                    ->collapsible(),
+                            ]),
+
+                        Section::make('Frequently Asked Questions')
+                            ->schema([
+                                Repeater::make('faqs')
+                                    ->schema([
+                                        TextInput::make('question')->required()->maxLength(255),
+                                        Textarea::make('answer')->required()->rows(3)->maxLength(800),
+                                    ])
                                     ->defaultItems(0)
                                     ->reorderable()
                                     ->collapsible(),
