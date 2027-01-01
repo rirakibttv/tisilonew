@@ -55,7 +55,7 @@
     <title>{{ $title }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
-        :root { --campaign-color: #dc2626; --campaign-green: #07852f; --campaign-green-dark: #064c22; }
+        :root { --campaign-color: {{ $landingPage->theme_color ?: '#dc2946' }}; --campaign-green: #07852f; --campaign-green-dark: #064c22; }
         html { scroll-behavior: smooth; }
         .campaign-bg { background-color: var(--campaign-color); }
         .campaign-text { color: var(--campaign-color); }
@@ -121,7 +121,7 @@
                     <p class="max-w-xl whitespace-pre-line text-left text-2xl font-semibold leading-relaxed sm:text-3xl">{{ $landingPage->subheadline ?: $primaryProduct->short_description }}</p>
                 </div>
                 <div class="text-center">
-                    <a href="#order-now" class="campaign-bg inline-flex min-h-14 items-center justify-center rounded-md border-2 border-amber-500 px-8 py-3 text-lg font-black text-white shadow-lg transition hover:-translate-y-0.5">{{ __('Click to Order') }} 🛒</a>
+                    <a href="#order-now" class="inline-flex min-h-14 items-center justify-center rounded-md border-2 border-amber-500 bg-red-600 px-8 py-3 text-lg font-black text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-red-700">{{ __('Click to Order') }} 🛒</a>
                 </div>
             </div>
         </section>
@@ -149,7 +149,7 @@
                 @if($galleryImages->isNotEmpty())
                     <div class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">@foreach($galleryImages as $image)<img src="{{ $image }}" alt="{{ __(':product image :number', ['product' => $primaryProduct->name, 'number' => $loop->iteration]) }}" loading="lazy" class="aspect-square w-full object-cover">@endforeach</div>
                 @endif
-                <div class="mt-4 text-center"><a href="#order-now" class="campaign-bg inline-flex rounded-md border-2 border-amber-500 px-7 py-3 text-lg font-black text-white shadow-lg">{{ __('Click to Order') }} 🛒</a></div>
+                <div class="mt-4 text-center"><a href="#order-now" class="inline-flex rounded-md border-2 border-amber-500 bg-red-600 px-7 py-3 text-lg font-black text-white shadow-lg hover:bg-red-700">{{ __('Click to Order') }} 🛒</a></div>
             </div>
         </section>
 
@@ -167,7 +167,7 @@
             @if(count($landingPage->reviews ?? []))
                 <div class="mt-6 grid gap-4 md:grid-cols-3">@foreach($landingPage->reviews as $review)<figure class="rounded-xl border border-slate-200 p-5"><div class="text-amber-500">{{ str_repeat('★', (int) ($review['rating'] ?? 5)) }}</div><blockquote class="mt-3 text-sm leading-6 text-slate-600">“{{ $review['quote'] ?? '' }}”</blockquote><figcaption class="mt-3 font-black">{{ $review['name'] ?? __('Verified Customer') }}</figcaption></figure>@endforeach</div>
             @endif
-            <div class="mt-6 text-center"><a href="#order-now" class="campaign-bg inline-flex rounded-md border-2 border-amber-500 px-7 py-3 text-lg font-black text-white shadow-lg">{{ __('Click to Order') }} 🛒</a></div>
+            <div class="mt-6 text-center"><a href="#order-now" class="inline-flex rounded-md border-2 border-amber-500 bg-red-600 px-7 py-3 text-lg font-black text-white shadow-lg hover:bg-red-700">{{ __('Click to Order') }} 🛒</a></div>
         </section>
 
         @if(count($landingPage->faqs ?? []))
