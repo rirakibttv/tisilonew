@@ -74,16 +74,26 @@ class LandingPageForm
                     TextInput::make('hero_badge')->placeholder('আজকের বিশেষ অফার')->maxLength(255),
                     ColorPicker::make('theme_color')->default('#f97316')->required(),
                     TextInput::make('headline')->required()->maxLength(255)->columnSpanFull(),
-                    Textarea::make('subheadline')->rows(3)->maxLength(600)->columnSpanFull(),
                     TextInput::make('cta_text')->default('এখনই অর্ডার করুন')->required()->maxLength(80),
                     DateTimePicker::make('countdown_ends_at')->label('Offer Countdown Ends'),
-                    FileUpload::make('og_image')
-                        ->label('Facebook Share Image')
-                        ->image()
-                        ->imageEditor()
-                        ->disk('public')
-                        ->directory('landing-pages/social')
-                        ->visibility('public'),
+                ]),
+
+            Section::make('Product Description')
+                ->columns(2)
+                ->schema([
+                    Textarea::make('subheadline')
+                        ->label('Short Description')
+                        ->rows(3)
+                        ->maxLength(600)
+                        ->columnSpanFull(),
+                    RichEditor::make('offer_body')->columnSpanFull(),
+                    TextInput::make('trust_title')
+                        ->placeholder('হাজারো সন্তুষ্ট গ্রাহকের পছন্দ')
+                        ->maxLength(255),
+                    TextInput::make('video_url')
+                        ->label('YouTube Video URL')
+                        ->url()
+                        ->maxLength(255),
                 ]),
 
             Section::make('Product Images')
@@ -112,18 +122,16 @@ class LandingPageForm
                         ->panelLayout('grid'),
                 ]),
 
-            Section::make('Product Description')
-                ->columns(2)
+            Section::make('Frequently Asked Questions')
                 ->schema([
-                    TextInput::make('offer_title')->maxLength(255)->columnSpanFull(),
-                    RichEditor::make('offer_body')->columnSpanFull(),
-                    TextInput::make('trust_title')
-                        ->placeholder('হাজারো সন্তুষ্ট গ্রাহকের পছন্দ')
-                        ->maxLength(255),
-                    TextInput::make('video_url')
-                        ->label('YouTube Video URL')
-                        ->url()
-                        ->maxLength(255),
+                    Repeater::make('faqs')
+                        ->schema([
+                            TextInput::make('question')->required()->maxLength(255),
+                            Textarea::make('answer')->required()->rows(3)->maxLength(800),
+                        ])
+                        ->defaultItems(0)
+                        ->reorderable()
+                        ->collapsible(),
                 ]),
 
             Section::make('Social Proof')
@@ -147,18 +155,6 @@ class LandingPageForm
                             Textarea::make('quote')->required()->rows(3)->maxLength(500)->columnSpanFull(),
                         ])
                         ->columns(2)
-                        ->defaultItems(0)
-                        ->reorderable()
-                        ->collapsible(),
-                ]),
-
-            Section::make('Frequently Asked Questions')
-                ->schema([
-                    Repeater::make('faqs')
-                        ->schema([
-                            TextInput::make('question')->required()->maxLength(255),
-                            Textarea::make('answer')->required()->rows(3)->maxLength(800),
-                        ])
                         ->defaultItems(0)
                         ->reorderable()
                         ->collapsible(),
