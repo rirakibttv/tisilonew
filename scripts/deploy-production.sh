@@ -600,6 +600,7 @@ main() {
     "${PHP_BIN}" artisan optimize:clear
     "${PHP_BIN}" artisan filament:optimize-clear
     "${PHP_BIN}" artisan migrate --force
+    "${PHP_BIN}" artisan db:seed --class='Database\Seeders\UserAccessControlSeeder' --force
     prepare_public_storage_link
     "${PHP_BIN}" artisan media:restore-product-image-aliases
     quarantine_legacy_public_source
