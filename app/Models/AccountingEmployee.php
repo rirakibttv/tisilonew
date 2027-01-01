@@ -33,6 +33,11 @@ class AccountingEmployee extends Model
         return $this->hasMany(AccountingAttendance::class, 'employee_id');
     }
 
+    public function leaveRequests(): HasMany
+    {
+        return $this->hasMany(AccountingLeave::class, 'employee_id');
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

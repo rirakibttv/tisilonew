@@ -24,6 +24,8 @@ use App\Filament\Resources\Employees\EmployeeResource;
 use App\Filament\Resources\Employees\Pages\ListEmployees;
 use App\Filament\Resources\Attendances\AttendanceResource;
 use App\Filament\Resources\Attendances\Pages\ListAttendances;
+use App\Filament\Resources\Leaves\LeaveResource;
+use App\Filament\Resources\Leaves\Pages\ListLeaves;
 use App\Filament\Resources\Departments\DepartmentResource;
 use App\Filament\Resources\Departments\Pages\ListDepartments;
 use App\Filament\Resources\FlashSaleResource;
@@ -370,7 +372,7 @@ class AdminPanelProvider extends PanelProvider
                 ->key('crm-hr-departments')
                 ->group(AdminNavigationGroup::CrmHr)
                 ->icon(Heroicon::OutlinedBuildingOffice2)
-                ->sort(2)
+                ->sort(3)
                 ->visible(fn (): bool => DepartmentResource::canViewAny())
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.departments.*'))
                 ->url(fn (): string => ListDepartments::getUrl()),
@@ -383,6 +385,15 @@ class AdminPanelProvider extends PanelProvider
                 ->visible(fn (): bool => AttendanceResource::canViewAny())
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.attendances.*'))
                 ->url(fn (): string => ListAttendances::getUrl()),
+
+            NavigationItem::make('Leaves')
+                ->key('crm-hr-leaves')
+                ->group(AdminNavigationGroup::CrmHr)
+                ->icon(Heroicon::OutlinedCalendarDays)
+                ->sort(2)
+                ->visible(fn (): bool => LeaveResource::canViewAny())
+                ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.leaves.*'))
+                ->url(fn (): string => ListLeaves::getUrl()),
         ];
     }
 
