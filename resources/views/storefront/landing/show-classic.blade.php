@@ -140,13 +140,6 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:p-8">
                 <h2 class="border-b border-slate-200 pb-3 text-center font-serif text-2xl font-black">{{ __('Product Description') }}</h2>
                 <article class="campaign-copy mt-4 text-sm leading-7 text-slate-700">{!! $detailBody !!}</article>
-                @if(count($landingPage->benefits ?? []))
-                    <div class="mt-8 grid gap-4 sm:grid-cols-3">
-                        @foreach($landingPage->benefits as $benefit)
-                            <article class="rounded-lg border border-slate-200 p-5"><h3 class="font-black">{{ $benefit['title'] ?? '' }}</h3><p class="mt-2 text-sm leading-6 text-slate-600">{{ $benefit['description'] ?? '' }}</p></article>
-                        @endforeach
-                    </div>
-                @endif
             </div>
         </section>
 

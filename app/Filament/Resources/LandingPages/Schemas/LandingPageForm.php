@@ -126,20 +126,6 @@ class LandingPageForm
                         ->maxLength(255),
                 ]),
 
-            Section::make('Benefits')
-                ->description('Short, outcome-focused reasons to buy.')
-                ->schema([
-                    Repeater::make('benefits')
-                        ->schema([
-                            TextInput::make('title')->required()->maxLength(120),
-                            Textarea::make('description')->rows(2)->maxLength(300),
-                        ])
-                        ->columns(2)
-                        ->defaultItems(3)
-                        ->reorderable()
-                        ->collapsible(),
-                ]),
-
             Section::make('Social Proof')
                 ->columns(1)
                 ->schema([

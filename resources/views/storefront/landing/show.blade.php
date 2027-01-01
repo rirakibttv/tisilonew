@@ -114,23 +114,6 @@
             </section>
         @endif
 
-        @if(count($landingPage->benefits ?? []))
-            <section class="bg-slate-50 py-16">
-                <div class="mx-auto max-w-6xl px-4 sm:px-6">
-                    <div class="mx-auto max-w-2xl text-center"><p class="campaign-text text-xs font-black uppercase tracking-[0.2em]">{{ __('Why It Is For You') }}</p><h2 class="mt-3 text-3xl font-black">{{ __('Benefits That Truly Matter') }}</h2></div>
-                    <div class="mt-10 grid gap-5 md:grid-cols-3">
-                        @foreach($landingPage->benefits as $benefit)
-                            <article class="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
-                                <span class="campaign-bg grid size-11 place-items-center rounded-2xl text-lg font-black text-white">{{ $loop->iteration }}</span>
-                                <h3 class="mt-5 text-lg font-black">{{ $benefit['title'] ?? '' }}</h3>
-                                @if($benefit['description'] ?? null)<p class="mt-3 text-sm leading-7 text-slate-500">{{ $benefit['description'] }}</p>@endif
-                            </article>
-                        @endforeach
-                    </div>
-                </div>
-            </section>
-        @endif
-
         @if($landingPage->video_embed_url)
             <section class="mx-auto max-w-5xl px-4 py-16 sm:px-6">
                 <div class="overflow-hidden rounded-3xl bg-slate-950 shadow-2xl">
