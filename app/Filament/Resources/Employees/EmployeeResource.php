@@ -96,11 +96,13 @@ class EmployeeResource extends Resource
             ]),
             Section::make('Financial')->columns(3)->schema([
                 TextInput::make('basic_salary')->label('Basic Salary (৳)')->numeric()->minValue(0)->required(),
-                TextInput::make('bank_name')->label('Bank Name')->maxLength(150),
-                TextInput::make('bank_account_no')->label('Bank Account No.')->maxLength(100),
             ]),
             Section::make('NID Information')->columns(2)->schema([
                 TextInput::make('nid_number')->label('NID Number')->maxLength(32),
+            ]),
+            Section::make('Bank Account')->columns(2)->schema([
+                TextInput::make('bank_name')->label('Bank Name')->maxLength(150),
+                TextInput::make('bank_account_no')->label('Bank Account No.')->maxLength(100),
             ]),
             Section::make('Account Setup')->columns(2)->schema([
                 TextInput::make('login_password')
