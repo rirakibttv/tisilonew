@@ -8,6 +8,8 @@ use App\Models\ContactMessage;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
@@ -66,6 +68,24 @@ class ContactMessageResource extends Resource
                 }),
         ])->filters([TernaryFilter::make('read_at')->label('Read Status')->nullable()])
             ->recordActions([
+                Action::make('view')
+                    ->label('View')
+                    ->icon(Heroicon::OutlinedEye)
+                    ->color('info')
+                    ->schema([
+                        TextInput::make('recipient_name')->label('Recipient')->disabled(),
+                        TextInput::make('mobile')->label('Mobile Number')->disabled(),
+                        TextInput::make('subject')->label('Subject / Status')->disabled(),
+                        Textarea::make('message')->label('Message Body')->rows(8)->disabled()->columnSpanFull(),
+                    ])
+                    ->fillForm(fn (ContactMessage $record): array => [
+                        'recipient_name' => $record->full_name === 'SMS Gateway' ? 'SMS recipient' : $record->full_name,
+                        'mobile' => $record->mobile ?: '—',
+                        'subject' => $record->subject,
+                        'message' => $record->message,
+                    ])
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Close'),
                 Action::make('mark_read')->label('Mark Read')->icon(Heroicon::OutlinedCheckCircle)->color('success')
                     ->visible(fn (ContactMessage $record): bool => $record->full_name !== 'SMS Gateway' && blank($record->read_at))
                     ->action(function (ContactMessage $record): void {
