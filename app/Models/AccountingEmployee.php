@@ -9,12 +9,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class AccountingEmployee extends Model
 {
     protected $fillable = [
-        'user_id', 'department_id', 'name', 'designation', 'phone', 'email', 'address', 'is_active', 'notes',
+        'user_id', 'department_id', 'joining_date', 'basic_salary', 'nid_number', 'bank_name', 'bank_account_no',
+        'name', 'designation', 'phone', 'email', 'address', 'is_active', 'notes',
     ];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return [
+            'is_active' => 'boolean',
+            'joining_date' => 'date',
+            'basic_salary' => 'decimal:2',
+        ];
     }
 
     public function salaryPayments(): HasMany

@@ -13,6 +13,7 @@ use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -68,36 +69,45 @@ class EmployeeResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Employee Details')->columns(2)->schema([
-                TextInput::make('name')->required()->maxLength(255),
-                TextInput::make('designation')->label('Designation')->maxLength(255),
-                Select::make('department_id')
-                    ->relationship('department', 'name')
-                    ->searchable()->preload()->required()
-                    ->helperText('The employee will automatically receive the access role assigned to this department.'),
+            Section::make('Personal & Job Details')->columns(2)->schema([
+                TextInput::make('name')->label('Full Name')->required()->maxLength(255),
                 TextInput::make('email')
-                    ->email()->maxLength(255)->requiredWithout('phone')
+                    ->label('Email Address')->email()->maxLength(255)->requiredWithout('phone')
                     ->rules(fn (?AccountingEmployee $record): array => [
                         $record?->user_id
                             ? Rule::unique('users', 'email')->ignore($record->user_id)
                             : Rule::unique('users', 'email'),
                     ]),
                 TextInput::make('phone')
-                    ->tel()->maxLength(32)->requiredWithout('email')
+                    ->label('Phone Number')->tel()->maxLength(32)->requiredWithout('email')
                     ->rules(fn (?AccountingEmployee $record): array => [
                         $record?->user_id
                             ? Rule::unique('users', 'phone')->ignore($record->user_id)
                             : Rule::unique('users', 'phone'),
                     ]),
+                DatePicker::make('joining_date')->label('Joining Date')->required(),
+                Select::make('department_id')
+                    ->relationship('department', 'name')
+                    ->searchable()->preload()->required()
+                    ->helperText('The employee will automatically receive the access role assigned to this department.'),
+                TextInput::make('designation')->label('Designation')->maxLength(255),
+            ]),
+            Section::make('Financial & Address')->columns(3)->schema([
+                TextInput::make('basic_salary')->label('Basic Salary (৳)')->numeric()->minValue(0)->required(),
+                TextInput::make('nid_number')->label('NID Number')->maxLength(32),
+                TextInput::make('bank_name')->label('Bank Name')->maxLength(150),
+                TextInput::make('bank_account_no')->label('Bank Account No.')->maxLength(100),
+                Textarea::make('address')->rows(2)->columnSpan(2),
+                Textarea::make('notes')->label('Additional Notes')->rows(3)->columnSpanFull(),
+            ]),
+            Section::make('Account Setup')->columns(2)->schema([
                 TextInput::make('login_password')
                     ->label('Panel Password')
                     ->password()->revealable()->minLength(8)
                     ->required(fn (string $operation, ?AccountingEmployee $record): bool => $operation === 'create' || blank($record?->user_id))
                     ->dehydrated(fn ($state): bool => filled($state))
                     ->helperText('Employees can sign in with either their email or phone number.'),
-                Textarea::make('address')->rows(3)->columnSpanFull(),
                 Toggle::make('is_active')->label('Active')->default(true),
-                Textarea::make('notes')->rows(3)->columnSpanFull(),
             ]),
         ]);
     }
