@@ -178,6 +178,8 @@ class AdminPanelProvider extends PanelProvider
 
                 ...$this->accountsNavigationItems(),
 
+                ...$this->blogNavigationItems(),
+
                 ...$this->crmHrNavigationItems(),
 
                 ...$this->landingPageNavigationItems(),
@@ -566,7 +568,6 @@ class AdminPanelProvider extends PanelProvider
             ['create', 'Create Page', Heroicon::OutlinedDocumentPlus],
             [null, 'All Pages', Heroicon::OutlinedDocumentText],
             ['contact-us', 'Contact Us', Heroicon::OutlinedPhone],
-            ['blog', 'Blog', Heroicon::OutlinedBookOpen],
             ['about-us', 'About Us', Heroicon::OutlinedInformationCircle],
             ['policies-and-notes', 'Policies and Notes', Heroicon::OutlinedDocumentText],
             ['order-policy', 'Order Policy', Heroicon::OutlinedDocumentText],
@@ -588,6 +589,29 @@ class AdminPanelProvider extends PanelProvider
             $items,
             array_keys($items),
         );
+    }
+
+    /** @return array<NavigationItem> */
+    private function blogNavigationItems(): array
+    {
+        return [
+            NavigationItem::make('Add New Blog')
+                ->key('blog-create')
+                ->group(AdminNavigationGroup::Blog)
+                ->icon(Heroicon::OutlinedDocumentPlus)
+                ->sort(0)
+                ->visible(fn (): bool => \App\Filament\Resources\BlogPosts\BlogPostResource::canCreate())
+                ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.blogs.create'))
+                ->url(fn (): string => \App\Filament\Resources\BlogPosts\BlogPostResource::getUrl('create')),
+            NavigationItem::make('All Blogs')
+                ->key('blog-all')
+                ->group(AdminNavigationGroup::Blog)
+                ->icon(Heroicon::OutlinedBookOpen)
+                ->sort(1)
+                ->visible(fn (): bool => \App\Filament\Resources\BlogPosts\BlogPostResource::canViewAny())
+                ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.blogs.index', 'filament.admin.resources.blogs.edit'))
+                ->url(fn (): string => \App\Filament\Resources\BlogPosts\BlogPostResource::getUrl('index')),
+        ];
     }
 
     /** @return array<NavigationItem> */

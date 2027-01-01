@@ -3,6 +3,7 @@
 use App\Http\Controllers\Integrations\MetaCatalogFeedController;
 use App\Http\Controllers\Storefront\AccountController;
 use App\Http\Controllers\Storefront\BkashPaymentController;
+use App\Http\Controllers\Storefront\BlogController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\ContentPageController;
@@ -71,7 +72,8 @@ Route::post('/wishlist/{product}', [WishlistController::class, 'store'])->name('
 Route::delete('/wishlist/{product}', [WishlistController::class, 'destroy'])->name('store.wishlist.destroy');
 Route::get('/contact-us', ContentPageController::class)->defaults('slug', 'contact-us')->name('store.contact');
 Route::get('/about-us', ContentPageController::class)->defaults('slug', 'about-us')->name('store.about');
-Route::get('/blog', ContentPageController::class)->defaults('slug', 'blog')->name('store.blog');
+Route::get('/blog', [BlogController::class, 'index'])->name('store.blog');
+Route::get('/blog/{blogPost:slug}', [BlogController::class, 'show'])->name('store.blog.show');
 Route::get('/page/{slug}', ContentPageController::class)->name('store.pages.show');
 Route::get('/offer/{landingPage:slug}/preview', [LandingPageController::class, 'preview'])
     ->middleware('signed')
