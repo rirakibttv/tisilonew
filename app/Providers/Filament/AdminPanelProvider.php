@@ -23,6 +23,8 @@ use App\Filament\Resources\FlashSaleResource;
 use App\Filament\Resources\FundAccounts\FundAccountResource;
 use App\Filament\Resources\FundAccounts\Pages\ListFundAccounts;
 use App\Filament\Resources\IncompleteOrders\Pages\ListIncompleteOrders;
+use App\Filament\Resources\Investors\InvestorResource;
+use App\Filament\Resources\Investors\Pages\ListInvestors;
 use App\Filament\Resources\LandingPages\Pages\CreateLandingPage;
 use App\Filament\Resources\LandingPageGroups\Pages\ListLandingPageGroups;
 use App\Filament\Resources\Orders\Pages\ListOrders;
@@ -302,11 +304,20 @@ class AdminPanelProvider extends PanelProvider
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.suppliers.*'))
                 ->url(fn (): string => ListSuppliers::getUrl()),
 
-            NavigationItem::make('Fund / Account')
+            NavigationItem::make('Investors')
+                ->key('accounts-investors')
+                ->group(AdminNavigationGroup::Accounts)
+                ->icon(Heroicon::OutlinedUserGroup)
+                ->sort(2)
+                ->visible(fn (): bool => InvestorResource::canViewAny())
+                ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.investors.*'))
+                ->url(fn (): string => ListInvestors::getUrl()),
+
+            NavigationItem::make('Bank Accounts')
                 ->key('accounts-fund-accounts')
                 ->group(AdminNavigationGroup::Accounts)
                 ->icon(Heroicon::OutlinedBuildingLibrary)
-                ->sort(2)
+                ->sort(3)
                 ->visible(fn (): bool => FundAccountResource::canViewAny())
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.fund-accounts.*'))
                 ->url(fn (): string => ListFundAccounts::getUrl()),
@@ -315,7 +326,7 @@ class AdminPanelProvider extends PanelProvider
                 ->key('accounts-expenses')
                 ->group(AdminNavigationGroup::Accounts)
                 ->icon(Heroicon::OutlinedBanknotes)
-                ->sort(3)
+                ->sort(4)
                 ->visible(fn (): bool => ExpenseResource::canViewAny())
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.expenses.*'))
                 ->url(fn (): string => ListExpenses::getUrl()),
@@ -324,7 +335,7 @@ class AdminPanelProvider extends PanelProvider
                 ->key('accounts-general-information')
                 ->group(AdminNavigationGroup::Accounts)
                 ->icon(Heroicon::OutlinedRectangleStack)
-                ->sort(4)
+                ->sort(5)
                 ->visible(fn (): bool => ExpenseHeadResource::canViewAny())
                 ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.expense-heads.*'))
                 ->url(fn (): string => ListExpenseHeads::getUrl()),

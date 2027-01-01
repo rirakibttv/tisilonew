@@ -28,8 +28,7 @@ class ListFundAccounts extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label('Add Account'),
-            $this->fundMovementAction('in', 'Add Fund'),
+            CreateAction::make()->label('Add Bank Account'),
             $this->fundMovementAction('out', 'Withdraw'),
             Action::make('export_fund_report')
                 ->label('Export Report')
@@ -58,7 +57,7 @@ class ListFundAccounts extends ListRecords
                         $transaction->description,
                     ]);
 
-                    return AccountingCsvExporter::download('fund-transactions.csv', ['#', 'Date', 'Type', 'Source', 'Fund / Account', 'Amount (BDT)', 'Reference', 'Note'], $rows);
+                    return AccountingCsvExporter::download('fund-transactions.csv', ['#', 'Date', 'Type', 'Source', 'Bank Account', 'Amount (BDT)', 'Reference', 'Note'], $rows);
                 }),
         ];
     }
@@ -71,7 +70,7 @@ class ListFundAccounts extends ListRecords
             ->color($direction === 'in' ? 'success' : 'danger')
             ->schema([
                 Select::make('fund_account_id')
-                    ->label('Fund / Account')
+                    ->label('Bank Account')
                     ->options(fn (): array => FundAccount::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())
                     ->searchable()->required(),
                 TextInput::make('amount')->numeric()->minValue(0.01)->required()->prefix('৳'),

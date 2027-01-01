@@ -98,7 +98,7 @@ class PurchaseResource extends Resource
                     ->numeric()->minValue(0)->default(0)->required()->prefix('৳')
                     ->helperText('Unpaid remainder is shown as supplier due.'),
                 Select::make('payment_account_id')
-                    ->label('Paid From Fund / Account')
+                    ->label('Paid From Bank Account')
                     ->options(fn (): array => FundAccount::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())
                     ->searchable()->preload()
                     ->required(fn (Get $get): bool => (float) ($get('paid_amount') ?: 0) > 0),

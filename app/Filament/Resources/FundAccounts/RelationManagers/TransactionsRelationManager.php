@@ -44,6 +44,7 @@ class TransactionsRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('transaction_date')->date('d M Y')->sortable(),
                 TextColumn::make('direction')->badge()->formatStateUsing(fn (string $state): string => $state === 'in' ? 'Fund In' : 'Fund Out'),
+                TextColumn::make('investor.name')->label('Investor')->placeholder('—')->searchable(),
                 TextColumn::make('amount')->money('BDT')->sortable(),
                 TextColumn::make('reference_number')->searchable(),
                 TextColumn::make('description')->limit(60),

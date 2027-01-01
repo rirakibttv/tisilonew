@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 class FundTransaction extends Model
 {
     protected $fillable = [
-        'fund_account_id', 'direction', 'amount', 'transaction_date', 'reference_number',
+        'fund_account_id', 'investor_id', 'direction', 'amount', 'transaction_date', 'reference_number',
         'source_type', 'source_id', 'created_by', 'description',
     ];
 
@@ -33,6 +33,11 @@ class FundTransaction extends Model
     public function account(): BelongsTo
     {
         return $this->belongsTo(FundAccount::class, 'fund_account_id');
+    }
+
+    public function investor(): BelongsTo
+    {
+        return $this->belongsTo(AccountingInvestor::class, 'investor_id');
     }
 
     public function creator(): BelongsTo

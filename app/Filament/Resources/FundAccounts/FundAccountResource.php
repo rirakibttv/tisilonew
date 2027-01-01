@@ -35,9 +35,11 @@ class FundAccountResource extends Resource
 
     protected static bool $shouldRegisterNavigation = false;
 
-    protected static ?string $modelLabel = 'Fund / Account';
+    protected static ?string $navigationLabel = 'Bank Accounts';
 
-    protected static ?string $pluralModelLabel = 'Fund / Accounts';
+    protected static ?string $modelLabel = 'Bank Account';
+
+    protected static ?string $pluralModelLabel = 'Bank Accounts';
 
     public static function canViewAny(): bool
     {
@@ -57,7 +59,7 @@ class FundAccountResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Fund / Account Details')->columns(2)->schema([
+            Section::make('Bank Account Details')->columns(2)->schema([
                 TextInput::make('name')->required()->maxLength(255),
                 Select::make('type')->options([
                     'cash' => 'Cash',

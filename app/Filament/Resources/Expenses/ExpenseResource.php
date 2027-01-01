@@ -83,7 +83,7 @@ class ExpenseResource extends Resource
                 TextInput::make('payee')->label('Paid To')->maxLength(255),
                 TextInput::make('amount')->numeric()->minValue(0.01)->required()->prefix('৳'),
                 Select::make('fund_account_id')
-                    ->label('Paid From Fund / Account')
+                    ->label('Paid From Bank Account')
                     ->options(fn (): array => FundAccount::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())
                     ->searchable()->preload()->required(),
                 TextInput::make('reference_number')->label('Receipt / Reference #')->maxLength(120),
@@ -103,7 +103,7 @@ class ExpenseResource extends Resource
             TextColumn::make('fundAccount.name')->label('Paid From')->searchable(),
             TextColumn::make('reference_number')->label('Reference #')->searchable(),
         ])->filters([
-            SelectFilter::make('fund_account_id')->label('Fund / Account')->relationship('fundAccount', 'name')->searchable()->preload(),
+            SelectFilter::make('fund_account_id')->label('Bank Account')->relationship('fundAccount', 'name')->searchable()->preload(),
         ])->recordActions([EditAction::make()])
             ->defaultSort('expense_date', 'desc');
     }

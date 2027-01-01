@@ -51,7 +51,7 @@ class ListExpenses extends ListRecords
                         $expense->description,
                     ]);
 
-                    return AccountingCsvExporter::download('expenses-report.csv', ['Expense #', 'Date', 'Category', 'Paid To', 'Amount (BDT)', 'Fund / Account', 'Reference', 'Note'], $rows);
+                    return AccountingCsvExporter::download('expenses-report.csv', ['Expense #', 'Date', 'Category', 'Paid To', 'Amount (BDT)', 'Bank Account', 'Reference', 'Note'], $rows);
                 }),
         ];
     }
