@@ -98,6 +98,12 @@ class ProductsTable
                     })
                     ->sortable(),
 
+                TextColumn::make('submittedByVendor.name')
+                    ->label('Submitted By Seller')
+                    ->placeholder('Admin')
+                    ->searchable()
+                    ->toggleable(),
+
                 IconColumn::make('featured')
                     ->label('Featured')
                     ->boolean()

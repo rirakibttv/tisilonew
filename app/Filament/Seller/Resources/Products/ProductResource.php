@@ -40,7 +40,7 @@ class ProductResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Catalog';
 
-    protected static ?string $navigationLabel = 'My Products';
+    protected static ?string $navigationLabel = 'My Listings';
 
     protected static ?string $modelLabel = 'Product Listing';
 

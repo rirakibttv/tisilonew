@@ -3,10 +3,13 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Filament\Resources\Products\ProductResource;
+use App\Filament\Seller\Resources\ProductSubmissions\ProductSubmissionResource;
+use App\Models\Product;
 use App\Models\Attribute;
 use App\Support\ProductImageFilename;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -27,7 +30,7 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class ProfessionalProductForm
 {
-    public static function configure(Schema $schema): Schema
+    public static function configure(Schema $schema, bool $sellerSubmission = false): Schema
     {
         return $schema->components([
             Grid::make(['default' => 1, 'xl' => 4])
@@ -44,7 +47,7 @@ class ProfessionalProductForm
 
                     Grid::make(1)
                         ->schema([
-                            static::publishingSection(),
+                            static::publishingSection($sellerSubmission),
                             static::inventorySection(),
                             static::imagesSection(),
                             static::productTagsSection(),
@@ -435,11 +438,18 @@ class ProfessionalProductForm
             ]);
     }
 
-    protected static function publishingSection(): Section
+    protected static function publishingSection(bool $sellerSubmission = false): Section
     {
         return Section::make('Publishing')
             ->columns(1)
             ->schema([
+                Placeholder::make('seller_submission_status')
+                    ->label('Approval Status')
+                    ->content(fn (?Product $record): string => $record?->status === 'published'
+                        ? 'Published — saved changes will be sent for review again.'
+                        : 'This product will be submitted for admin approval.')
+                    ->visible($sellerSubmission),
+
                 Select::make('status')
                     ->label('Status')
                     ->options([
@@ -449,11 +459,13 @@ class ProfessionalProductForm
                     ])
                     ->default('draft')
                     ->required()
-                    ->native(false),
+                    ->native(false)
+                    ->visible(! $sellerSubmission),
 
                 Toggle::make('featured')
                     ->label('Featured Product')
-                    ->default(false),
+                    ->default(false)
+                    ->visible(! $sellerSubmission),
 
                 Actions::make([
                     Action::make('saveProductChanges')
@@ -463,7 +475,9 @@ class ProfessionalProductForm
 
                     Action::make('cancelProductChanges')
                         ->label('Cancel')
-                        ->url(fn (): string => ProductResource::getUrl('index'))
+                        ->url(fn (): string => $sellerSubmission
+                            ? ProductSubmissionResource::getUrl('index')
+                            : ProductResource::getUrl('index'))
                         ->color('gray'),
                 ])
                     ->fullWidth()

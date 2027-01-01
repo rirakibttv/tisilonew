@@ -274,7 +274,7 @@ class Dashboard extends BaseDashboard
         }
 
         if (SellerAccess::can(SellerAccess::PRODUCTS_MANAGE)) {
-            $actions[] = ['label' => 'Add Product', 'icon' => 'heroicon-o-plus-circle', 'url' => route('filament.seller.resources.products.create')];
+            $actions[] = ['label' => 'Add Product', 'icon' => 'heroicon-o-plus-circle', 'url' => route('filament.seller.resources.product-submissions.create')];
         }
 
         if (SellerAccess::can(SellerAccess::ORDERS_VIEW)) {

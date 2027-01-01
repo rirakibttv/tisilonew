@@ -52,6 +52,7 @@ class Product extends Model
         'seo_title',
         'meta_description',
         'meta_keywords',
+        'submitted_by_vendor_id',
     ];
 
     protected function casts(): array
@@ -121,6 +122,11 @@ class Product extends Model
     public function vendorListings(): HasMany
     {
         return $this->hasMany(VendorListing::class);
+    }
+
+    public function submittedByVendor(): BelongsTo
+    {
+        return $this->belongsTo(Vendor::class, 'submitted_by_vendor_id');
     }
 
     public function orderItems(): HasMany
