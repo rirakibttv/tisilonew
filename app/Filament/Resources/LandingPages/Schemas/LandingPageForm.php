@@ -4,7 +4,6 @@ namespace App\Filament\Resources\LandingPages\Schemas;
 
 use App\Filament\Resources\LandingPages\LandingPageResource;
 use Filament\Actions\Action;
-use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
@@ -131,7 +130,6 @@ class LandingPageForm
                             ->columns(2)
                             ->schema([
                                 TextInput::make('hero_badge')->placeholder('আজকের বিশেষ অফার')->maxLength(255),
-                                ColorPicker::make('theme_color')->default('#f97316')->required(),
                                 TextInput::make('headline')->required()->maxLength(255)->columnSpanFull(),
                                 TextInput::make('cta_text')->default('এখনই অর্ডার করুন')->required()->maxLength(80),
                                 DateTimePicker::make('countdown_ends_at')->label('Offer Countdown Ends'),

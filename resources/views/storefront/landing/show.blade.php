@@ -33,7 +33,7 @@
     <title>{{ $title }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
-        :root { --campaign-color: {{ $landingPage->theme_color ?: '#f97316' }}; }
+        :root { --campaign-color: #dc2626; }
         .campaign-bg { background-color: var(--campaign-color); }
         .campaign-text { color: var(--campaign-color); }
         .campaign-border { border-color: var(--campaign-color); }
