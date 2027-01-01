@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Employees\Pages;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Filament\Resources\Employees\EmployeeResource;
+use App\Filament\Resources\Employees\Pages\ListEmployees;
 use App\Models\AccountingDepartment;
 use App\Models\User;
 use Filament\Resources\Pages\CreateRecord;
@@ -12,6 +13,12 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateEmployee extends CreateRecord
 {
     protected static string $resource = EmployeeResource::class;
+
+    public function mount(): void
+    {
+        $this->authorizeAccess();
+        $this->redirect(ListEmployees::getUrl(['action' => 'create']));
+    }
 
     protected ?string $loginPassword = null;
 

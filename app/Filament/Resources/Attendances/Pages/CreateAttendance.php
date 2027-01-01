@@ -3,11 +3,18 @@
 namespace App\Filament\Resources\Attendances\Pages;
 
 use App\Filament\Resources\Attendances\AttendanceResource;
+use App\Filament\Resources\Attendances\Pages\ListAttendances;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateAttendance extends CreateRecord
 {
     protected static string $resource = AttendanceResource::class;
+
+    public function mount(): void
+    {
+        $this->authorizeAccess();
+        $this->redirect(ListAttendances::getUrl(['action' => 'create']));
+    }
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
