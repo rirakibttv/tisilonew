@@ -91,14 +91,16 @@ class EmployeeResource extends Resource
                     ->searchable()->preload()->required()
                     ->helperText('The employee will automatically receive the access role assigned to this department.'),
                 TextInput::make('designation')->label('Designation')->maxLength(255),
+                Textarea::make('address')->rows(2)->columnSpanFull(),
+                Textarea::make('notes')->label('Additional Notes')->rows(3)->columnSpanFull(),
             ]),
-            Section::make('Financial & Address')->columns(3)->schema([
+            Section::make('Financial')->columns(3)->schema([
                 TextInput::make('basic_salary')->label('Basic Salary (৳)')->numeric()->minValue(0)->required(),
-                TextInput::make('nid_number')->label('NID Number')->maxLength(32),
                 TextInput::make('bank_name')->label('Bank Name')->maxLength(150),
                 TextInput::make('bank_account_no')->label('Bank Account No.')->maxLength(100),
-                Textarea::make('address')->rows(2)->columnSpan(2),
-                Textarea::make('notes')->label('Additional Notes')->rows(3)->columnSpanFull(),
+            ]),
+            Section::make('NID Information')->columns(2)->schema([
+                TextInput::make('nid_number')->label('NID Number')->maxLength(32),
             ]),
             Section::make('Account Setup')->columns(2)->schema([
                 TextInput::make('login_password')
