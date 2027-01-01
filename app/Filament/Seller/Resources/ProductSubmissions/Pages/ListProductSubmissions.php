@@ -12,6 +12,6 @@ class ListProductSubmissions extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label('Submit New Product')];
+        return [CreateAction::make()->label('Add Product')];
     }
 }

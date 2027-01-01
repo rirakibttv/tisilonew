@@ -27,15 +27,15 @@ class ProductSubmissionResource extends Resource
 
     protected static ?string $navigationGroup = 'Catalog';
 
-    protected static ?string $navigationLabel = 'Product Submissions';
+    protected static ?string $navigationLabel = 'My Products';
 
-    protected static ?string $modelLabel = 'Product Submission';
+    protected static ?string $modelLabel = 'Product';
 
-    protected static ?string $pluralModelLabel = 'Product Submissions';
+    protected static ?string $pluralModelLabel = 'My Products';
 
-    protected static ?string $slug = 'product-submissions';
+    protected static ?string $slug = 'products';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
 
     public static function form(Schema $schema): Schema
     {

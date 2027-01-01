@@ -13,7 +13,7 @@ class CreateProductSubmission extends CreateCatalogProduct
 
     public function getTitle(): string
     {
-        return 'Submit Product for Approval';
+        return 'Add Product';
     }
 
     protected function mutateFormDataBeforeCreate(array $data): array

@@ -44,11 +44,11 @@ class ProductResource extends Resource
 
     protected static ?string $modelLabel = 'Product Listing';
 
-    protected static ?string $pluralModelLabel = 'My Products';
+    protected static ?string $pluralModelLabel = 'My Listings';
 
-    protected static ?string $slug = 'products';
+    protected static ?string $slug = 'listings';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     public static function form(Schema $schema): Schema
     {
