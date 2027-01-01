@@ -79,10 +79,6 @@ class LandingPageForm
                                     ->maxLength(600)
                                     ->columnSpanFull(),
                                 RichEditor::make('offer_body')->columnSpanFull(),
-                                TextInput::make('video_url')
-                                    ->label('YouTube Video URL')
-                                    ->url()
-                                    ->maxLength(255),
                             ]),
 
                         Section::make('Frequently Asked Questions')
@@ -130,7 +126,7 @@ class LandingPageForm
                                 DateTimePicker::make('countdown_ends_at')->label('Offer Countdown Ends'),
                             ]),
 
-                        Section::make('Product Images')
+                        Section::make('Product Images & Video')
                             ->columns(2)
                             ->schema([
                                 FileUpload::make('hero_image')
@@ -154,6 +150,11 @@ class LandingPageForm
                                     ->visibility('public')
                                     ->imagePreviewHeight('110')
                                     ->panelLayout('grid'),
+                                TextInput::make('video_url')
+                                    ->label('YouTube Video URL')
+                                    ->url()
+                                    ->maxLength(255)
+                                    ->columnSpanFull(),
                             ]),
 
                         Section::make('Social Proof')
