@@ -3,8 +3,11 @@
 namespace App\Filament\Resources\Leaves\Pages;
 
 use App\Filament\Resources\Leaves\LeaveResource;
-use Filament\Actions\CreateAction;
+use App\Models\AccountingLeave;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Schema;
 
 class ListLeaves extends ListRecords
 {
@@ -12,9 +15,11 @@ class ListLeaves extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [
-            CreateAction::make()->label('Add New Leave')->icon('heroicon-o-plus-circle')->createAnother(false)
-                ->mutateDataUsing(fn (array $data): array => [...$data, 'status' => 'pending']),
-        ];
+        return [Action::make('add_leave')->label('Add New Leave')->icon('heroicon-o-plus-circle')
+            ->schema(fn (Schema $schema): array => LeaveResource::form($schema->model(AccountingLeave::class))->getComponents())
+            ->action(function (array $data): void {
+                AccountingLeave::query()->create([...$data, 'status' => 'pending']);
+                Notification::make()->title('Leave request added')->success()->send();
+            })];
     }
 }

@@ -3,8 +3,11 @@
 namespace App\Filament\Resources\Departments\Pages;
 
 use App\Filament\Resources\Departments\DepartmentResource;
-use Filament\Actions\CreateAction;
+use App\Models\AccountingDepartment;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Schema;
 
 class ListDepartments extends ListRecords
 {
@@ -12,6 +15,13 @@ class ListDepartments extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label('Create Department')->createAnother(false)];
+        return [
+            Action::make('create_department')->label('Create Department')->icon('heroicon-o-plus-circle')
+                ->schema(fn (Schema $schema): array => DepartmentResource::form($schema->model(AccountingDepartment::class))->getComponents())
+                ->action(function (array $data): void {
+                    AccountingDepartment::query()->create($data);
+                    Notification::make()->title('Department created')->success()->send();
+                }),
+        ];
     }
 }

@@ -3,8 +3,11 @@
 namespace App\Filament\Resources\Bonuses\Pages;
 
 use App\Filament\Resources\Bonuses\BonusResource;
-use Filament\Actions\CreateAction;
+use App\Models\AccountingBonus;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Schema;
 
 class ListBonuses extends ListRecords
 {
@@ -13,8 +16,12 @@ class ListBonuses extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label('Add New Bonus')->icon('heroicon-o-plus-circle')->createAnother(false)
-                ->mutateDataUsing(fn (array $data): array => BonusResource::prepareCreateData($data)),
+            Action::make('add_bonus')->label('Add New Bonus')->icon('heroicon-o-plus-circle')
+                ->schema(fn (Schema $schema): array => BonusResource::form($schema->model(AccountingBonus::class))->getComponents())
+                ->action(function (array $data): void {
+                    AccountingBonus::query()->create(BonusResource::prepareCreateData($data));
+                    Notification::make()->title('Bonus awarded')->success()->send();
+                }),
         ];
     }
 }

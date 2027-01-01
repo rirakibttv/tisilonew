@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Employees\Pages;
 use App\Filament\Resources\Employees\EmployeeResource;
 use App\Filament\Widgets\CrmHr\EmployeeOverview;
 use App\Models\AccountingEmployee;
+use Filament\Schemas\Schema;
 use App\Models\FundAccount;
 use App\Models\FundTransaction;
 use App\Support\AccountingCsvExporter;
@@ -29,10 +30,12 @@ class ListEmployees extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()
+            Action::make('new_employee')
                 ->label('New Employee')
-                ->createAnother(false)
-                ->using(fn (array $data): AccountingEmployee => EmployeeResource::createEmployeeAndLoginAccount($data)),
+                ->icon('heroicon-o-plus-circle')
+                ->schema(fn (Schema $schema): array => EmployeeResource::form($schema->model(AccountingEmployee::class))->getComponents())
+                ->action(fn (array $data): AccountingEmployee => EmployeeResource::createEmployeeAndLoginAccount($data))
+                ->successNotificationTitle('Employee created'),
             Action::make('salary_payment')
                 ->label('Salary Payment')
                 ->icon('heroicon-o-banknotes')

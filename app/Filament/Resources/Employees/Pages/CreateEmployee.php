@@ -17,7 +17,7 @@ class CreateEmployee extends CreateRecord
     public function mount(): void
     {
         $this->authorizeAccess();
-        $this->redirect(ListEmployees::getUrl(['action' => 'create']));
+        $this->redirect(ListEmployees::getUrl(['action' => 'new_employee']));
     }
 
     protected ?string $loginPassword = null;

@@ -13,7 +13,7 @@ class CreateAttendance extends CreateRecord
     public function mount(): void
     {
         $this->authorizeAccess();
-        $this->redirect(ListAttendances::getUrl(['action' => 'create']));
+        $this->redirect(ListAttendances::getUrl(['action' => 'mark_attendance']));
     }
 
     protected function mutateFormDataBeforeCreate(array $data): array

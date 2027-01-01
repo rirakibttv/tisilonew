@@ -13,7 +13,7 @@ class CreateLeave extends CreateRecord
     public function mount(): void
     {
         $this->authorizeAccess();
-        $this->redirect(ListLeaves::getUrl(['action' => 'create']));
+        $this->redirect(ListLeaves::getUrl(['action' => 'add_leave']));
     }
 
     protected function mutateFormDataBeforeCreate(array $data): array

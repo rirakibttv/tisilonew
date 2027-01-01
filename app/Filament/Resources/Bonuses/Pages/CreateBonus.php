@@ -13,7 +13,7 @@ class CreateBonus extends CreateRecord
     public function mount(): void
     {
         $this->authorizeAccess();
-        $this->redirect(ListBonuses::getUrl(['action' => 'create']));
+        $this->redirect(ListBonuses::getUrl(['action' => 'add_bonus']));
     }
 
     protected function mutateFormDataBeforeCreate(array $data): array

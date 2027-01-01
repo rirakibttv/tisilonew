@@ -13,6 +13,6 @@ class CreateDepartment extends CreateRecord
     public function mount(): void
     {
         $this->authorizeAccess();
-        $this->redirect(ListDepartments::getUrl(['action' => 'create']));
+        $this->redirect(ListDepartments::getUrl(['action' => 'create_department']));
     }
 }
