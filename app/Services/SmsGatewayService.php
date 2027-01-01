@@ -3,12 +3,14 @@
 namespace App\Services;
 
 use App\Jobs\SendSmsMessage;
+use App\Models\ContactMessage;
 use App\Models\Order;
 use App\Models\SiteSetting;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Throwable;
 
 class SmsGatewayService
 {
@@ -16,7 +18,34 @@ class SmsGatewayService
     public const ZAN_COMMUNICATIONS_ENDPOINT = 'https://sms.zancommunicationsbd.com/smsapi';
 
     /** @return array{body?: string, message?: string, message_id?: string, provider?: string, response?: mixed, skipped?: bool, status?: string} */
-    public function sendNow(string $number, string $message): array
+    public function sendNow(string $number, string $message, ?int $logId = null): array
+    {
+        $log = $logId
+            ? ContactMessage::query()->find($logId)
+            : ContactMessage::query()->create([
+                'full_name' => 'SMS Gateway',
+                'mobile' => $number,
+                'subject' => 'Outbound SMS · Queued',
+                'message' => $message,
+            ]);
+
+        try {
+            $result = $this->sendConfigured($number, $message);
+            $skipped = (bool) ($result['skipped'] ?? false);
+            $log?->update([
+                'subject' => $skipped ? 'Outbound SMS · Skipped' : 'Outbound SMS · Sent',
+            ]);
+
+            return $result;
+        } catch (Throwable $exception) {
+            $log?->update(['subject' => 'Outbound SMS · Failed']);
+
+            throw $exception;
+        }
+    }
+
+    /** @return array{body?: string, message?: string, message_id?: string, provider?: string, response?: mixed, skipped?: bool, status?: string} */
+    private function sendConfigured(string $number, string $message): array
     {
         $settings = SiteSetting::valuesFor('sms');
 

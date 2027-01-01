@@ -40,7 +40,7 @@ class SendSmsMessage implements ShouldQueue
         $record = ContactMessage::query()->find($this->logId);
 
         try {
-            $result = $sms->sendNow($this->number, $this->message);
+            $result = $sms->sendNow($this->number, $this->message, $this->logId);
             if ($record) {
                 $skipped = (bool) ($result['skipped'] ?? false);
                 $record->update([
