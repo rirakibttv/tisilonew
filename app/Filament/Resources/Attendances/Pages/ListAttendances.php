@@ -16,6 +16,7 @@ class ListAttendances extends ListRecords
             CreateAction::make()
                 ->label('Mark Attendance')
                 ->icon('heroicon-o-plus-circle')
+                ->createAnother(false)
                 ->mutateDataUsing(fn (array $data): array => [...$data, 'marked_by' => auth()->id()]),
         ];
     }

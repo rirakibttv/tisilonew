@@ -3,12 +3,16 @@
 namespace App\Filament\Resources\Employees;
 
 use App\Enums\AdminNavigationGroup;
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Filament\Resources\Employees\Pages\CreateEmployee;
 use App\Filament\Resources\Employees\Pages\EditEmployee;
 use App\Filament\Resources\Employees\Pages\ListEmployees;
 use App\Filament\Resources\Employees\RelationManagers\SalaryPaymentsRelationManager;
 use App\Filament\Resources\Employees\RelationManagers\UploadedProductsRelationManager;
 use App\Models\AccountingEmployee;
+use App\Models\AccountingDepartment;
+use App\Models\User;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Textarea;
@@ -26,6 +30,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 use UnitEnum;
 
 class EmployeeResource extends Resource
@@ -64,6 +69,30 @@ class EmployeeResource extends Resource
     public static function canDelete(Model $record): bool
     {
         return static::canViewAny() && ! $record->user_id && ! $record->salaryPayments()->exists();
+    }
+
+    public static function createEmployeeAndLoginAccount(array $data): AccountingEmployee
+    {
+        return DB::transaction(function () use ($data): AccountingEmployee {
+            $password = $data['login_password'];
+            unset($data['login_password']);
+
+            $employee = AccountingEmployee::query()->create($data);
+            $department = AccountingDepartment::query()->findOrFail($employee->department_id);
+            $user = User::query()->create([
+                'name' => $employee->name,
+                'email' => $employee->email,
+                'phone' => $employee->phone,
+                'password' => $password,
+                'role' => UserRole::Employee,
+                'rbac_role_id' => $department->access_role_id,
+                'status' => $employee->is_active ? UserStatus::Active : UserStatus::Inactive,
+            ]);
+            $employee->user()->associate($user);
+            $employee->save();
+
+            return $employee;
+        });
     }
 
     public static function form(Schema $schema): Schema

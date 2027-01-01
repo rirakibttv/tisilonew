@@ -3,8 +3,7 @@
 namespace App\Filament\Resources\Bonuses\Pages;
 
 use App\Filament\Resources\Bonuses\BonusResource;
-use App\Filament\Resources\Bonuses\Pages\CreateBonus;
-use Filament\Actions\Action;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListBonuses extends ListRecords
@@ -14,8 +13,8 @@ class ListBonuses extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('add_bonus')->label('Add New Bonus')->icon('heroicon-o-plus-circle')
-                ->url(fn (): string => CreateBonus::getUrl()),
+            CreateAction::make()->label('Add New Bonus')->icon('heroicon-o-plus-circle')->createAnother(false)
+                ->mutateDataUsing(fn (array $data): array => BonusResource::prepareCreateData($data)),
         ];
     }
 }

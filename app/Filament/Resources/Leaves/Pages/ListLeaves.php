@@ -12,6 +12,9 @@ class ListLeaves extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label('Add New Leave')->icon('heroicon-o-plus-circle')];
+        return [
+            CreateAction::make()->label('Add New Leave')->icon('heroicon-o-plus-circle')->createAnother(false)
+                ->mutateDataUsing(fn (array $data): array => [...$data, 'status' => 'pending']),
+        ];
     }
 }

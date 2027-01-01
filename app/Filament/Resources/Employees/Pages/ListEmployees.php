@@ -29,7 +29,10 @@ class ListEmployees extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()
+                ->label('New Employee')
+                ->createAnother(false)
+                ->using(fn (array $data): AccountingEmployee => EmployeeResource::createEmployeeAndLoginAccount($data)),
             Action::make('salary_payment')
                 ->label('Salary Payment')
                 ->icon('heroicon-o-banknotes')
