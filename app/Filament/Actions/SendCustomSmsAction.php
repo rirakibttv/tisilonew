@@ -23,7 +23,7 @@ class SendCustomSmsAction
                     ->label('Recipient Numbers')
                     ->placeholder('01712345678, 01812345678')
                     ->helperText('Separate numbers with commas, spaces, or new lines.')
-                    ->required()->live(debounce: 400)->rows(4),
+                    ->required()->live(onBlur: true)->rows(4),
                 Placeholder::make('recipient_count')->label('')
                     ->content(function (Get $get): string {
                         $numbers = preg_split('/[\\s,;]+/', trim((string) $get('recipient_numbers')), -1, PREG_SPLIT_NO_EMPTY) ?: [];
@@ -31,7 +31,7 @@ class SendCustomSmsAction
                         return count(array_unique($numbers)).' Numbers Detected';
                     }),
                 Textarea::make('message')->label('Your Message')->placeholder('Write your message here...')
-                    ->required()->maxLength(1000)->live(debounce: 400)->rows(5),
+                    ->required()->maxLength(1000)->live(onBlur: true)->rows(5),
                 Placeholder::make('message_length')->label('')
                     ->content(function (Get $get): string {
                         $message = (string) $get('message');
