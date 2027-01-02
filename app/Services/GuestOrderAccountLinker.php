@@ -45,13 +45,14 @@ class GuestOrderAccountLinker
                 'phone' => $order->customer_phone,
                 'password' => Str::random(64),
                 'role' => UserRole::Customer,
-                'status' => UserStatus::Inactive,
+                'status' => UserStatus::Active,
                 'is_guest' => true,
             ]);
         } else {
             $guest->forceFill([
                 'name' => $order->customer_name,
                 'phone' => $order->customer_phone,
+                'status' => UserStatus::Active,
             ])->save();
         }
 

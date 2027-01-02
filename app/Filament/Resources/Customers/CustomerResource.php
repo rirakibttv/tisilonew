@@ -109,9 +109,9 @@ class CustomerResource extends Resource
                 TextColumn::make('orders_count')->counts('orders')->label('Orders')->sortable(),
                 TextColumn::make('customer_status')
                     ->label('Status')
-                    ->state(fn (User $record): string => $record->is_guest ? 'Guest Checkout' : $record->status->label())
+                    ->state(fn (User $record): string => $record->status->label())
                     ->badge()
-                    ->color(fn (User $record): string => $record->is_guest ? 'warning' : match ($record->status) {
+                    ->color(fn (User $record): string => match ($record->status) {
                         UserStatus::Active => 'success',
                         UserStatus::Suspended => 'danger',
                         UserStatus::Inactive => 'gray',
